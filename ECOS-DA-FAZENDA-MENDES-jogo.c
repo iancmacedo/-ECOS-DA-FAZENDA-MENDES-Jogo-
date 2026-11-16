@@ -299,7 +299,7 @@ int main(){
 
     struct Player jogador;
     struct Ambiente ambientes[1]; //muda de acordo com a quantidade de ambientes.
-    struct Item itens[1]; //itens do jogo
+    struct Item itens[1]; //itens do jogo.
     
     mostrarTitulo();
     iniciarJogo(&jogador);
