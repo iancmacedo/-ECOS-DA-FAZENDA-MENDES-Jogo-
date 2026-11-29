@@ -489,23 +489,70 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     }
 }
 
-void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes){
+void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
+
+    char comando[100];
+
+    while (jogador->localAtual == 3 && jogador->vida > 0){
+
+        printf("\nOK, ");
+        fgets(comando, sizeof(comando), stdin);
+        comando[strcspn(comando, "\n")] = '\0';
+
+        if(strcmp(comando, "VA PARA BIBLIOTECA") == 0 || strcmp(comando, "va para biblioteca") == 0 || strcmp(comando, "Va para biblioteca") == 0){
+            printf("\nVoce caminha em direcao a porta da biblioteca.\n");
+            printf("Voce abre a porta.\n");
+            jogador->localAtual = 4;
+            printf("Você chegou na biblioteca.\n");
+
+        }
+
+        else if(strcmp(comando, "VA PARA O BANHEIRO") == 0 || strcmp(comando, "va para o banheiro") == 0 || strcmp(comando, "Va para o banheiro") == 0){
+            printf("\nVoce caminha em direcao a porta do banheiro.\n");
+            printf("Voce abre a porta.\n");
+            jogador->localAtual = 5;
+            printf("Você chegou no banheiro.\n");
+        }
+
+        else if(strcmp(comando, "VA PARA O QUARTO") == 0 || strcmp(comando, "va para o quarto") == 0 || strcmp(comando, "Va para o quarto") == 0){
+            printf("\nVoce caminha ate o fim do corredor.\n");
+            printf("Voce tenta abrir a porta.\n");
+            printf("LOCAL NAO DESBLOQUEADO.\n");
+        }
+
+        else if (strcmp(comando, "DICA") == 0) {
+            Dica(*jogador);
+        }
+ 
+        else if (strcmp(comando, "OLHAR") == 0) {
+            mostrarAmbiente(jogador->localAtual, ambientes);
+        }
+
+        else if(strcmp(comando, "USAR CURA") == 0){
+            usarCura(jogador,itens);
+        }
+ 
+        else {
+            printf("\nComando invalido!\n");
+        } 
+
+        ambientes[3].visitado = true;
+    }        
+}
+
+void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
 
 }
 
-void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes){
+void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
 
 }
 
-void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes){
+void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
 
 }
 
-void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes){
-
-}
-
-void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes){
+void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
 
 }
  
@@ -662,7 +709,7 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     ambientes[2].id = 2;
     strcpy(ambientes[2].nome,"Cozinha");
     strcpy(ambientes[2].descricao,
-        "\nVoce esta na cozinha da Fazenda Mendes.\n"
+        "\nVoce esta na cozinha.\n"
         "O ambiente esta completamente desorganizado.\n"
         "Uma geladeira antiga se encontra no canto.\n"
         "Existe uma pia com uma substancia escura.\n"
@@ -681,7 +728,12 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     //CORREDOR
     ambientes[3].id = 3;
     strcpy(ambientes[3].nome,"Corredor");
-    strcpy(ambientes[3].descricao,"descrição");
+    strcpy(ambientes[3].descricao,
+        "\nVoce esta na cozinha.\n"
+        "Na sua esquerda tem uma porta que leva ao banheiro.\n"
+        "Na sua direita outra porta, que leva a biblioteca.\n"
+        "E no fim do corredor, esta o quarto de Augusto.\n"
+    );
     strcpy(ambientes[3].arteASCII,"x"
         " ___________________________________________  \n"
         "/              |__|                         \\  \n"
@@ -893,23 +945,23 @@ int main() {
         }
 
         else if (jogador.localAtual == 3) { //FASE 4
-            jogarCorredor(&jogador, ambientes);
+            jogarCorredor(&jogador, ambientes, &itens);
         }
 
         else if (jogador.localAtual == 4) { //FASE 5
-            jogarBiblioteca(&jogador, ambientes); //Puzzle com 3 min - cofre
+            jogarBiblioteca(&jogador, ambientes, &itens); //Puzzle com 3 min - cofre
         }
 
         else if (jogador.localAtual == 5) { //FASE 6
-            jogarBanheiro(&jogador, ambientes);
+            jogarBanheiro(&jogador, ambientes, &itens);
         }
 
         else if (jogador.localAtual == 6) { //FASE 7
-            jogarQuarto(&jogador, ambientes); //Puzzle com 3 min - abrir passagem
+            jogarQuarto(&jogador, ambientes, &itens); //Puzzle com 3 min - abrir passagem
         }
 
         else if (jogador.localAtual == 7) { //FASE 8
-            jogarLaboratorio(&jogador, ambientes); //Puzzle com 2 min pra fugir - fuigir da casa
+            jogarLaboratorio(&jogador, ambientes, &itens); //Puzzle com 2 min pra fugir - fuigir da casa
         }
 
     }
