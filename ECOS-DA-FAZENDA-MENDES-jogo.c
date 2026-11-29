@@ -56,6 +56,7 @@ void Dica(struct Player jogador) {
     }
     else if (jogador.localAtual == 3) { //Corredor
         printf("VA PARA BIBLIOTECA, VA PARA O BANHEIRO, VA PARA O QUARTO");
+
     }
     else if (jogador.localAtual == 4) { //Biblioteca
     }
@@ -81,6 +82,7 @@ void usarCura(struct Player *jogador, struct Item itens[]){
 
             if(jogador->vida > 0 && jogador->vida < 80){
                 jogador->vida += 10;
+                itens[2].utilizado = true;
                 printf("\nVoce curou 10 de vida, Vida atual: %d", jogador->vida);
             }
 
@@ -730,7 +732,7 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     ambientes[3].id = 3;
     strcpy(ambientes[3].nome,"Corredor");
     strcpy(ambientes[3].descricao,
-        "\nVoce esta na cozinha.\n"
+        "\nVoce esta no corredor.\n"
         "Na sua esquerda tem uma porta que leva ao banheiro.\n"
         "Na sua direita outra porta, que leva a biblioteca.\n"
         "E no fim do corredor, esta o quarto de Augusto.\n"
@@ -929,7 +931,7 @@ int main() {
 
     mostrarTitulo();
     iniciarJogo(&jogador, ambientes); 
-    RealizarAcao(jogador,ambientes);
+    //RealizarAcao(jogador,ambientes);
 
     while (jogador.vida > 0) {
 
