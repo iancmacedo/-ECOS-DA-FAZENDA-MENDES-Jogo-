@@ -55,6 +55,7 @@ void Dica(struct Player jogador) {
         printf("ABRA A GELADEIRA, EXAMINE A PIA, EXAMINE A MESA, VASCULHE O ARMARIO, EXAMINE O FOGAO, VOLTE PARA SALA, VA PARA O CORREDOR");
     }
     else if (jogador.localAtual == 3) { //Corredor
+        printf("VA PARA BIBLIOTECA, VA PARA O BANHEIRO, VA PARA O QUARTO");
     }
     else if (jogador.localAtual == 4) { //Biblioteca
     }
