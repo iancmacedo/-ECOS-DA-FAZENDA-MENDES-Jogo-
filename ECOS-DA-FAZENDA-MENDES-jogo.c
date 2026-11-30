@@ -11,7 +11,7 @@
 //              cozinha[2]    biblioteca[4]  
 
 struct Player {
-    char nome[10]; //Robson
+    char nome[50]; //Robson
     int vida; //80
     int localAtual;
     int inventario[10];
@@ -40,6 +40,64 @@ struct Enigma {
     char resposta[100];
     bool resolvido;
 };
+
+void RealizarAcao(struct Player jogador, struct Ambiente *Ambientes){
+    int visitado[8] = {0}; //levar para dentro do if depois de fazer-lo. 
+    char acao[50] = "AcaoR objetoT";
+    //encontrarAmbiente(Ambientes,jogador.localAtual,localAlvo,visitado);
+    char comando[20], objeto[20];
+    fgets(acao, sizeof(acao), stdin);
+    
+    
+    char *token = strtok(acao, " ");
+    int i = 0; 
+    while(token != NULL && i < 2){
+        if(i == 0){
+         printf("A:%s\n",token);
+         strcpy(comando, token);
+         i++;
+        }
+        token = strtok(NULL, " ");
+        if(i==1){
+            if (token != NULL){
+                strcpy(objeto, token);
+            }
+          
+          i++;  
+        }
+    }
+}
+
+void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) { //chamar função mostrarAmbiente(jogador.localAtual, ambientes);
+    int i;
+
+    for(i = 0; i < 8; i++){
+        if (localAtual == ambientes[i].id) {
+            printf("================%s===============\n\n %s %s", ambientes[i].nome, ambientes[i].arteASCII, ambientes[i].descricao);
+        /////////TO-DO função para indentificar as saídas ////////////////
+        //Se escrever va para casa, ela vai ta trancada
+        //Se escreve va para arvore cai um galho na sua cabeça e perde 10 de vida
+        //Se escrever vasculhe a caixa de ferramentas, acha a chave
+        //E deve escrever após, abre a porta
+        }
+    }
+} 
+
+void mostrarInventario(struct Player *jogador, struct Item itens[]){
+    int i;
+
+    printf("==============Inventario=============\n");
+
+    if(jogador->qtd_itens == 0){
+        printf("Seu inventário esta vazio\n");
+        return;
+    }
+    for(i=0; i< jogador->qtd_itens; i++){
+        int idItem = jogador->inventario[i];
+        printf("Item [%d]: %s\n", i, itens[idItem].nome);
+        printf("Descricao: %s\n", itens[idItem].descricao);
+    }
+}
 
 void Dica(struct Player jogador) {
  
@@ -138,7 +196,8 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             if (itens[0].coletado == false) {
                 printf("\nVoce encontrou uma chave!\n");
                 itens[0].coletado = true;
-                //adicionar ao inventario
+                jogador->inventario[jogador->qtd_itens] = itens[0].id;
+                jogador->qtd_itens++;
             }
             else {
                 printf("\nNão tem mais nada.\n");
@@ -147,11 +206,11 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
  
         else if (strcmp(comando, "ABRA A PORTA") == 0 ||strcmp(comando, "abra a porta") == 0 ||strcmp(comando, "Abra a porta") == 0) {
             
-            if (itens[1].coletado == true) {
+            if (itens[0].coletado == true) {
                 printf("\nVoce utiliza a chave.\n");
                 printf("A porta se abre lentamente...\n");
-                itens[1].utilizado = true;
-                
+                itens[0].utilizado = true;
+    
                 jogador->localAtual = 1;
                 printf("\nVoce entrou na sala principal!\n");
             }
@@ -217,6 +276,8 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
                 printf("\nVoce abre o armario e ve algumas baratas passando dentro dele");
                 printf("E logo abaixo voce encontra uma chave enferrujada.\n");
                 itens[1].coletado = true;
+                jogador->inventario[jogador->qtd_itens] = itens[1].id;
+                jogador->qtd_itens++;
             }
 
             else {
@@ -261,7 +322,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
                     printf("\nDigite seu comando: ");
 
                     while (difftime(time(NULL), inicio) < 20 && escondido == 0) {// Continua enquanto nao passarem 20 segundos e o jogador nao estiver escondido
-                        if (kbhit()) {// Verifica se alguma tecla foi pressionada
+                        if (_kbhit()) {// Verifica se alguma tecla foi pressionada
                             tecla = getch(); // Captura a tecla pressionada sem precisar apertar ENTER
 
                             if (tecla == '\r') {// Verifica se o jogador apertou ENTER
@@ -392,6 +453,8 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
                 printf("Entre alguns alimentos estragados, VOCE ENCONTRA UM MEDICAMENTO!.\n");
 
                 itens[2].coletado = true;
+                jogador->inventario[jogador->qtd_itens] = itens[2].id;
+                jogador->qtd_itens++;
 
                 geladeira = 1;
             }
@@ -544,19 +607,23 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
 }
 
 void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-
+    int i;
+    scanf("%d", &i);
 }
 
 void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-
+     int i;
+    scanf("%d", &i);
 }
 
 void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-
+     int i;
+    scanf("%d", &i);
 }
 
 void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-
+     int i;
+    scanf("%d", &i);
 }
  
 void limparBuffer() {
@@ -642,21 +709,6 @@ void MostrarPrologo() {
     getchar();
  
 }
- 
-void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) { //chamar função mostrarAmbiente(jogador.localAtual, ambientes);
-    int i;
-
-    for(i = 0; i < 8; i++){
-        if (localAtual == ambientes[i].id) {
-            printf("================%s===============\n\n %s %s", ambientes[i].nome, ambientes[i].arteASCII, ambientes[i].descricao);
-        /////////TO-DO função para indentificar as saídas ////////////////
-        //Se escrever va para casa, ela vai ta trancada
-        //Se escreve va para arvore cai um galho na sua cabeça e perde 10 de vida
-        //Se escrever vasculhe a caixa de ferramentas, acha a chave
-        //E deve escrever após, abre a porta
-        }
-    }
-} 
 
 void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
 
@@ -802,7 +854,7 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     ambientes[7].bloqueado = false;
 
     strcpy(jogador->nome, "Robson"); //Define o nome do protagonista
-    jogador->vida = 100; //Vida inicial
+    jogador->vida = 80; //Vida inicial
     jogador->localAtual = 0; //Comeca no quintal
     jogador->qtd_itens = 0; //Inventario vazio
     
@@ -827,8 +879,8 @@ int encontrarAmbiente(struct Ambiente *ambientes, int localAtual, int localAlvo,
         printf("Sala %d encontrada", localAlvo);
         return 1;
     }
-
-    for(int i = 0; i < 4; i++){
+    int i;
+    for(i = 0; i < 4; i++){
         int proximaSala = ambientes[localAtual].saidas[i];
     
         if(proximaSala != -1 && !visitado[proximaSala] && !ambientes[proximaSala].bloqueado){
@@ -883,10 +935,11 @@ int carregarJogo(char *caminho, struct Player *jogador){
 
     if(fscanf(arquivo,"%49[^;];%d;%d;%d;", jogador->nome, &jogador->vida, &jogador->localAtual, &jogador->qtd_itens) != 4){
         printf("Arquivo de save corrompido ou vazio!\n");
+         fclose(arquivo);
         return 0;
     }
-
-    for (int i = 0; i < jogador->qtd_itens; i++) {
+    int i;
+    for (i = 0; i < jogador->qtd_itens; i++) {
         fscanf(arquivo, "%d;", &jogador->inventario[i]);
     }
 
@@ -895,7 +948,6 @@ int carregarJogo(char *caminho, struct Player *jogador){
 }
 
 //encontrarAmbiente(Ambientes,jogador.localAtual,localAlvo,visitado);
-//TERMINAR FUNÇÃO
 
 int main() {
 
@@ -903,19 +955,19 @@ int main() {
     struct Ambiente ambientes[8];
     struct Item itens[3];
     
-    itens[0].id = 1;
+    itens[0].id = 0;
     strcpy(itens[0].nome, "Chave Principal");
     strcpy( itens[0].descricao, "Pode ser utilizada para abrir a porta principal");
     itens[0].coletado = false;
     itens[0].utilizado = false;
 
-    itens[1].id = 2;
+    itens[1].id = 1;
     strcpy(itens[1].nome, "Chave Enferrujada");
     strcpy(itens[1].descricao, "Talvez possa abrir alguma cela");
     itens[1].coletado = false;
     itens[1].utilizado = false;
 
-    itens[2].id = 3;
+    itens[2].id = 2;
     strcpy(itens[2].nome, "Equipamento Médico");
     strcpy(itens[2].descricao, "Pode ser utilizada para curar sua vida (Digite: USAR CURA)");
     itens[2].coletado = false;
@@ -936,35 +988,35 @@ int main() {
     while (jogador.vida > 0) {
 
         if (jogador.localAtual == 0) { //FASE 1
-            jogarQuintal(&jogador, ambientes, &itens);
+            jogarQuintal(&jogador, ambientes, itens);
         }
 
         else if (jogador.localAtual == 1) { //FASE 2
-            jogarSala(&jogador, ambientes, &itens);
+            jogarSala(&jogador, ambientes, itens);
         }
 
         else if (jogador.localAtual == 2) { //FASE 3
-            jogarCozinha(&jogador, ambientes, &itens);
+            jogarCozinha(&jogador, ambientes, itens);
         }
 
         else if (jogador.localAtual == 3) { //FASE 4
-            jogarCorredor(&jogador, ambientes, &itens);
+            jogarCorredor(&jogador, ambientes, itens);
         }
 
         else if (jogador.localAtual == 4) { //FASE 5
-            jogarBiblioteca(&jogador, ambientes, &itens); //Puzzle com 3 min - cofre
+            jogarBiblioteca(&jogador, ambientes, itens); //Puzzle com 3 min - cofre
         }
 
         else if (jogador.localAtual == 5) { //FASE 6
-            jogarBanheiro(&jogador, ambientes, &itens);
+            jogarBanheiro(&jogador, ambientes, itens);
         }
 
         else if (jogador.localAtual == 6) { //FASE 7
-            jogarQuarto(&jogador, ambientes, &itens); //Puzzle com 3 min - abrir passagem
+            jogarQuarto(&jogador, ambientes, itens); //Puzzle com 3 min - abrir passagem
         }
 
         else if (jogador.localAtual == 7) { //FASE 8
-            jogarLaboratorio(&jogador, ambientes, &itens); //Puzzle com 2 min pra fugir - fuigir da casa
+            jogarLaboratorio(&jogador, ambientes, itens); //Puzzle com 2 min pra fugir - fuigir da casa
         }
 
     }
