@@ -3,6 +3,7 @@
 #include <time.h> //Pra fazer timer
 #include <conio.h>//será utilizada para permitir que o jogador digite durante o timer sem que o programa fique parado esperando o Enter.
 #include <stdbool.h> //Permite deixar True ou False
+#include <ctype.h> //usei para converter as letras minusculas em maiusculas
 
 //                            banheiro[5]
 //                                |
@@ -41,47 +42,29 @@ struct Enigma {
     bool resolvido;
 };
 
-void RealizarAcao(struct Player jogador, struct Ambiente *Ambientes){
-    int visitado[8] = {0}; //levar para dentro do if depois de fazer-lo. 
-    char acao[50] = "AcaoR objetoT";
-    //encontrarAmbiente(Ambientes,jogador.localAtual,localAlvo,visitado);
-    char comando[20], objeto[20];
-    fgets(acao, sizeof(acao), stdin);
-    
-    
-    char *token = strtok(acao, " ");
-    int i = 0; 
-    while(token != NULL && i < 2){
-        if(i == 0){
-         printf("A:%s\n",token);
-         strcpy(comando, token);
-         i++;
-        }
-        token = strtok(NULL, " ");
-        if(i==1){
-            if (token != NULL){
-                strcpy(objeto, token);
-            }
-          
-          i++;  
-        }
-    }
-}
 
-void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) { //chamar função mostrarAmbiente(jogador.localAtual, ambientes);
+
+int encontrarAmbiente(struct Ambiente *ambientes, int localAtual, int localAlvo, int *visitado){
+    visitado[localAtual] = 1;
+    printf("Explorando: %d\n", localAtual);
+    if(localAtual == localAlvo){
+        printf("Sala %d encontrada", localAlvo);
+        return 1;
+    }
     int i;
-
-    for(i = 0; i < 8; i++){
-        if (localAtual == ambientes[i].id) {
-            printf("================%s===============\n\n %s %s", ambientes[i].nome, ambientes[i].arteASCII, ambientes[i].descricao);
-        /////////TO-DO função para indentificar as saídas ////////////////
-        //Se escrever va para casa, ela vai ta trancada
-        //Se escreve va para arvore cai um galho na sua cabeça e perde 10 de vida
-        //Se escrever vasculhe a caixa de ferramentas, acha a chave
-        //E deve escrever após, abre a porta
+    for(i = 0; i < 4; i++){
+        int proximaSala = ambientes[localAtual].saidas[i];
+    
+        if(proximaSala != -1 && !visitado[proximaSala] && !ambientes[proximaSala].bloqueado){
+            if (encontrarAmbiente(ambientes, proximaSala, localAlvo, visitado)) {
+                    return 1; 
+            }
         }
     }
-} 
+
+    return 0;
+
+}
 
 void mostrarInventario(struct Player *jogador, struct Item itens[]){
     int i;
@@ -98,6 +81,156 @@ void mostrarInventario(struct Player *jogador, struct Item itens[]){
         printf("Descricao: %s\n", itens[idItem].descricao);
     }
 }
+
+void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) { 
+    int i;
+
+    for(i = 0; i < 8; i++){
+        if (localAtual == ambientes[i].id) {
+            printf("================%s===============\n\n %s %s", ambientes[i].nome, ambientes[i].arteASCII, ambientes[i].descricao);
+        /////////TO-DO função para indentificar as saídas ////////////////
+        }
+    }
+} 
+
+int salvarJogo(char *caminho, struct Player jogador){
+
+    FILE *arquivo = fopen(caminho, "w");
+
+    if (arquivo == NULL) {
+        printf("Erro ao abrir o arquivo!\n");
+
+        return 0;
+    }
+    //nome;vida;localAtual;qtd_itens;inventario;//////////enigmas quando implementar//////////////////////////////////
+    fprintf(arquivo,"%s;%d;%d;%d;",jogador.nome, jogador.vida, jogador.localAtual, jogador.qtd_itens);
+
+    int i;
+
+    if(jogador.qtd_itens > 0){
+        for(i = 0; i < jogador.qtd_itens; i++){
+            fprintf(arquivo,"%d;", jogador.inventario[i]);
+        }
+    }
+
+    fclose(arquivo);
+
+    return 1;
+}
+
+int carregarJogo(char *caminho, struct Player *jogador){
+    FILE *arquivo = fopen(caminho, "r");
+
+    if(arquivo == NULL){
+        printf("Nenhum arquivo encontrado");
+        return 0;
+    }
+
+    if(fscanf(arquivo,"%49[^;];%d;%d;%d;", jogador->nome, &jogador->vida, &jogador->localAtual, &jogador->qtd_itens) != 4){
+        printf("Arquivo de save corrompido ou vazio!\n");
+         fclose(arquivo);
+        return 0;
+    }
+    int i;
+    for (i = 0; i < jogador->qtd_itens; i++) {
+        fscanf(arquivo, "%d;", &jogador->inventario[i]);
+    }
+
+    fclose(arquivo);
+    return 1;
+}
+
+void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Item itens[]) {
+    char acao[50];
+    char comando[50] = "";
+    char objeto[50] = "";
+    
+    fgets(acao, sizeof(acao), stdin);
+    acao[strcspn(acao, "\n")] = '\0';
+
+    int j;
+    for (j = 0; acao[j] != '\0'; j++) {
+        acao[j] = toupper((unsigned char)acao[j]);
+    }
+    
+    char *token = strtok(acao, " ");
+    if (token != NULL) {
+        strcpy(comando, token);
+        
+        token = strtok(NULL, ""); 
+        if (token != NULL) {
+            strcpy(objeto, token);
+        }
+    }
+
+    if (strcmp(comando, "OLHAR") == 0) {
+        mostrarAmbiente(jogador->localAtual, Ambientes);
+    }
+    else if (strcmp(comando, "INVENTARIO") == 0) {
+        mostrarInventario(jogador, itens);
+    }
+    else if (strcmp(comando, "SALVAR") == 0) {
+        if (salvarJogo("save.txt", *jogador)) {
+            printf("\nJogo salvo com sucesso!\n");
+        }
+    }
+    else if (strcmp(comando, "CARREGAR") == 0) {
+        if (carregarJogo("save.txt", jogador)) {
+
+            int m;
+            for (m = 0; m < 3; m++) {
+                itens[m].coletado = false;
+            }
+            for (m = 0; m < jogador->qtd_itens && m < 10; m++) {
+                int idItem = jogador->inventario[m];
+                if (idItem >= 0 && idItem < 3) {
+                    itens[idItem].coletado = true;
+                }
+            }
+
+            printf("\nJogo carregado com sucesso!\n");
+            mostrarAmbiente(jogador->localAtual, Ambientes);
+        }
+    }
+    else if (strcmp(comando, "ENCONTRAR") == 0) {
+        if (strlen(objeto) == 0) {
+            printf("\nInforme o nome do ambiente. Ex: ENCONTRAR COZINHA\n");
+            return;
+        }
+
+        int localAlvo = -1;
+        int i;
+        
+        for (i = 0; i < 8; i++) {
+            char nomeMaiusculo[50];
+            strcpy(nomeMaiusculo, Ambientes[i].nome);
+            
+            int k;
+            for (k = 0; nomeMaiusculo[k] != '\0'; k++) {
+                nomeMaiusculo[k] = toupper((unsigned char)nomeMaiusculo[k]);
+            }
+
+            if (strcmp(objeto, nomeMaiusculo) == 0) {
+                localAlvo = Ambientes[i].id;
+                break;
+            }
+        }
+
+        if (localAlvo == -1) {
+            printf("\nAmbiente '%s' nao encontrado no mapa.\n", objeto);
+        } else {
+            int visitado[8] = {0};
+            if (!encontrarAmbiente(Ambientes, jogador->localAtual, localAlvo, visitado)) {
+                printf("\nNao ha caminho desbloqueado ate %s no momento.\n", objeto);
+            }
+        }
+    }
+    else {
+        printf("\nComando invalido!\n");
+    }
+}
+
+
 
 void Dica(struct Player jogador) {
  
@@ -871,83 +1004,9 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
 //int (quantidade, int direcao);
    
 //bool resolverEnigma(Enigma &enigma,const std::string &resposta);
- 
-int encontrarAmbiente(struct Ambiente *ambientes, int localAtual, int localAlvo, int *visitado){
-    visitado[localAtual] = 1;
-    printf("Explorando: %d\n", localAtual);
-    if(localAtual == localAlvo){
-        printf("Sala %d encontrada", localAlvo);
-        return 1;
-    }
-    int i;
-    for(i = 0; i < 4; i++){
-        int proximaSala = ambientes[localAtual].saidas[i];
-    
-        if(proximaSala != -1 && !visitado[proximaSala] && !ambientes[proximaSala].bloqueado){
-            if (encontrarAmbiente(ambientes, proximaSala, localAlvo, visitado)) {
-                    return 1; 
-            }
-        }
-    }
-
-    return 0;
-
-}
-   
-//Comandos mínimos: NORTE SUL LESTE OESTE OLHAR PEGAR TOCHA USAR CHAVE  EXAMINAR ALTAR INVENTARIO  MAPA BUSCAR CRIPTA SALVAR      CARREGAR    AJUDA SAIR
+  
+//Comandos mínimos:  OLHAR PEGAR TOCHA USAR CHAVE  EXAMINAR  MAPA     AJUDA SAIR
 //O programa deverá interpretar strings, validar comandos e tratar operações inválidas.
-
-//salvarJogo("arquivo.txt", *jogador); //Cria um arquivo caso ele não exista.
-//carregarJogo("arquivo.txt", jogador); //carrega o jogo
-
-int salvarJogo(char *caminho, struct Player jogador){
-
-    FILE *arquivo = fopen(caminho, "w");
-
-    if (arquivo == NULL) {
-        printf("Erro ao abrir o arquivo!\n");
-
-        return 0;
-    }
-    //nome;vida;localAtual;qtd_itens;inventario;//////////enigmas quando implementar//////////////////////////////////
-    fprintf(arquivo,"%s;%d;%d;%d;",jogador.nome, jogador.vida, jogador.localAtual, jogador.qtd_itens);
-
-    int i;
-
-    if(jogador.qtd_itens > 0){
-        for(i = 0; i < jogador.qtd_itens; i++){
-            fprintf(arquivo,"%d;", jogador.inventario[i]);
-        }
-    }
-
-    fclose(arquivo);
-
-    return 1;
-}
-
-int carregarJogo(char *caminho, struct Player *jogador){
-    FILE *arquivo = fopen(caminho, "r");
-
-    if(arquivo == NULL){
-        printf("Nenhum arquivo encontrado");
-        return 0;
-    }
-
-    if(fscanf(arquivo,"%49[^;];%d;%d;%d;", jogador->nome, &jogador->vida, &jogador->localAtual, &jogador->qtd_itens) != 4){
-        printf("Arquivo de save corrompido ou vazio!\n");
-         fclose(arquivo);
-        return 0;
-    }
-    int i;
-    for (i = 0; i < jogador->qtd_itens; i++) {
-        fscanf(arquivo, "%d;", &jogador->inventario[i]);
-    }
-
-    fclose(arquivo);
-    return 1;
-}
-
-//encontrarAmbiente(Ambientes,jogador.localAtual,localAlvo,visitado);
 
 int main() {
 
