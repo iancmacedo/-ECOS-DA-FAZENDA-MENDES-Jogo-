@@ -140,41 +140,50 @@ int carregarJogo(char *caminho, struct Player *jogador){
     return 1;
 }
 
-void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Item itens[]) {
-    char acao[50];
-    char comando[50] = "";
-    char objeto[50] = "";
-    
-    fgets(acao, sizeof(acao), stdin);
-    acao[strcspn(acao, "\n")] = '\0';
+void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Item itens[],char *comando, size_t tamanho) {
 
-    int j;
-    for (j = 0; acao[j] != '\0'; j++) {
-        acao[j] = toupper((unsigned char)acao[j]);
+    if (!comando || tamanho == 0) return;
+
+    if (fgets(comando, (int)tamanho, stdin) != NULL) {
+        comando[strcspn(comando, "\n")] = '\0'; // remove o '\n' do final, se existir
+    } else {
+        comando[0] = '\0';
+        return;
     }
-    
-    char *token = strtok(acao, " ");
+
+    char acao[50] = "";
+    char objeto[50] = "";
+    char copia_linha[128];
+    snprintf(copia_linha, sizeof(copia_linha), "%s", comando);
+
+    char *token = strtok(copia_linha, " ");
     if (token != NULL) {
-        strcpy(comando, token);
-        
+        snprintf(acao, sizeof(acao), "%s", token);
+
+        int j;
+        for (j = 0; acao[j] != '\0'; j++) {
+            acao[j] = (char)toupper((unsigned char)acao[j]);
+        }
+
         token = strtok(NULL, ""); 
         if (token != NULL) {
-            strcpy(objeto, token);
+            while (*token == ' ') token++;
+            snprintf(objeto, sizeof(objeto), "%s", token);
         }
     }
 
-    if (strcmp(comando, "OLHAR") == 0) {
+    if (strcmp(acao, "OLHAR") == 0) {
         mostrarAmbiente(jogador->localAtual, Ambientes);
     }
-    else if (strcmp(comando, "INVENTARIO") == 0) {
+    else if (strcmp(acao, "INVENTARIO") == 0) {
         mostrarInventario(jogador, itens);
     }
-    else if (strcmp(comando, "SALVAR") == 0) {
+    else if (strcmp(acao, "SALVAR") == 0) {
         if (salvarJogo("save.txt", *jogador)) {
             printf("\nJogo salvo com sucesso!\n");
         }
     }
-    else if (strcmp(comando, "CARREGAR") == 0) {
+    else if (strcmp(acao, "CARREGAR") == 0) {
         if (carregarJogo("save.txt", jogador)) {
 
             int m;
@@ -192,7 +201,7 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
             mostrarAmbiente(jogador->localAtual, Ambientes);
         }
     }
-    else if (strcmp(comando, "ENCONTRAR") == 0) {
+    else if (strcmp(acao, "ENCONTRAR") == 0) {
         if (strlen(objeto) == 0) {
             printf("\nInforme o nome do ambiente. Ex: ENCONTRAR COZINHA\n");
             return;
@@ -294,18 +303,16 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     int caiuGalho = 0;
  
     while (jogador->localAtual == 0 && jogador->vida > 0) {
- 
         printf("\nOK, "); // Exibe a mensagem OK na tela
-        fgets(comando, sizeof(comando), stdin); // Le o comando digitado pelo jogador e armazena na string comando
-        comando[strcspn(comando, "\n")] = '\0'; // Remove o Enter (\n) da string, substituindo pelo fim da string (\0)
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
  
-        if (strcmp(comando, "VA PARA CASA") == 0 ||strcmp(comando, "va para casa") == 0 ||strcmp(comando, "Va para casa") == 0) {
+        if (strcmp(comando, "VA PARA CASA") == 0) {
             //imagem da porta
             printf("\nVoce se aproxima da casa.\n");
             printf("A porta principal esta trancada.\n");
         }
  
-        else if (strcmp(comando, "VA PARA ARVORE") == 0 ||strcmp(comando, "va para arvore") == 0 ||strcmp(comando, "Va para arvore") == 0) {
+        else if (strcmp(comando, "VA PARA ARVORE") == 0) {
             printf("\nVoce se aproxima da arvore antiga.\n");
             //imagem da arvore
  
@@ -323,7 +330,7 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
  
-        else if (strcmp(comando, "VASCULHE A CAIXA") == 0 ||strcmp(comando, "vasculhe a caixa") == 0 ||strcmp(comando, "Vasculhe a caixa") == 0) {
+        else if (strcmp(comando, "VASCULHE A CAIXA") == 0) {
             if (itens[0].coletado == false) {
                 printf("\nVoce encontrou uma chave!\n");
                 itens[0].coletado = true;
@@ -379,8 +386,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
     while (jogador->localAtual == 1 && jogador->vida > 0){//voce pode examinar as manchas na parede
  
         printf("\nOK, "); // Exibe a mensagem OK na tela
-        fgets(comando, sizeof(comando), stdin); // Le o comando digitado pelo jogador e armazena na string comando
-        comando[strcspn(comando, "\n")] = '\0'; // Remove o Enter (\n) da string, substituindo pelo fim da string (\0)
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
 
         if (strcmp(comando, "VA PARA MESA DE JANTAR") == 0 ||strcmp(comando, "va para mesa de jantar") == 0 ||strcmp(comando, "Va para mesa de jantar") == 0) {
             //imagem da mesa
@@ -577,8 +583,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     while (jogador->localAtual == 2 && jogador->vida > 0){
 
         printf("\nOK, ");
-        fgets(comando, sizeof(comando), stdin);
-        comando[strcspn(comando, "\n")] = '\0';
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
 
         if(strcmp(comando, "ABRA A GELADEIRA") == 0 || strcmp(comando, "abra a geladeira") == 0 || strcmp(comando, "Abra a geladeira") == 0 || strcmp(comando, "VA PARA GELADEIRA") == 0 || strcmp(comando, "va para geladeira") == 0 || strcmp(comando, "Va para geladeira") == 0){
 
@@ -699,8 +704,7 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
     while (jogador->localAtual == 3 && jogador->vida > 0){
 
         printf("\nOK, ");
-        fgets(comando, sizeof(comando), stdin);
-        comando[strcspn(comando, "\n")] = '\0';
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
 
         if(strcmp(comando, "VA PARA BIBLIOTECA") == 0 || strcmp(comando, "va para biblioteca") == 0 || strcmp(comando, "Va para biblioteca") == 0){
             printf("\nVoce caminha em direcao a porta da biblioteca.\n");
@@ -744,23 +748,43 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
 }
 
 void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-    int i;
-    scanf("%d", &i);
+    char comando[100];
+    while (jogador->localAtual == 4 && jogador->vida > 0) {
+        printf("\nOK, ");
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
+        int i;
+        scanf("%d", &i);
+    }
 }
 
 void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-    int i;
-    scanf("%d", &i);
+    char comando[100];
+    while (jogador->localAtual == 5 && jogador->vida > 0) {
+        printf("\nOK, ");
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
+        int i;
+        scanf("%d", &i);
+    }
 }
 
 void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-    int i;
-    scanf("%d", &i);
+    char comando[100];
+    while (jogador->localAtual == 6 && jogador->vida > 0) {
+        printf("\nOK, ");
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
+        int i;
+        scanf("%d", &i);
+    }
 }
 
 void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-    int i;
-    scanf("%d", &i);
+    char comando[100];
+    while (jogador->localAtual == 7 && jogador->vida > 0) {
+        printf("\nOK, ");
+        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
+        int i;
+        scanf("%d", &i);
+    }
 }
  
 void limparBuffer() {
@@ -1001,13 +1025,7 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     mostrarAmbiente(jogador->localAtual, ambientes);
 
 }
- 
-//void mostrarInventario(const Jogador &jogador);
- 
-//bool coletarItem(Jogador &jogador, Item &item);
   
-//int (quantidade, int direcao);
-   
 //bool resolverEnigma(Enigma &enigma,const std::string &resposta);
   
 //Comandos mínimos:  OLHAR PEGAR TOCHA USAR CHAVE  EXAMINAR  MAPA     AJUDA SAIR
