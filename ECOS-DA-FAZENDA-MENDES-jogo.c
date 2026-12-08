@@ -42,7 +42,8 @@ struct Enigma {
     bool resolvido;
 };
 
-
+void Dica(struct Player jogador);
+void usarCura(struct Player *jogador, struct Item itens[]);
 
 int encontrarAmbiente(struct Ambiente *ambientes, int localAtual, int localAlvo, int *visitado){
     visitado[localAtual] = 1;
@@ -146,6 +147,10 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
 
     if (fgets(comando, (int)tamanho, stdin) != NULL) {
         comando[strcspn(comando, "\n")] = '\0'; // remove o '\n' do final, se existir
+        int c;
+        for (c = 0; comando[c] != '\0'; c++) {
+            comando[c] = (char)toupper((unsigned char)comando[c]);
+        }
     } else {
         comando[0] = '\0';
         return;
@@ -169,11 +174,21 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
         if (token != NULL) {
             while (*token == ' ') token++;
             snprintf(objeto, sizeof(objeto), "%s", token);
+            int m;
+            for (m = 0; objeto[m] != '\0'; m++) {
+                objeto[m] = (char)toupper((unsigned char)objeto[m]);
+            }
         }
     }
 
-    if (strcmp(acao, "OLHAR") == 0) {
+    if (strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0) {
         mostrarAmbiente(jogador->localAtual, Ambientes);
+    }
+    else if (strcmp(acao, "DICA") == 0) {
+        Dica(*jogador);
+    }
+    else if (strcmp(acao, "USAR") == 0 && strcmp(objeto, "CURA") == 0) {
+        usarCura(jogador, itens);
     }
     else if (strcmp(acao, "INVENTARIO") == 0) {
         mostrarInventario(jogador, itens);
@@ -234,9 +249,6 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
             }
         }
     }
-    else {
-        printf("\nComando invalido!\n");
-    }
 }
 
 void Dica(struct Player jogador) {
@@ -244,16 +256,16 @@ void Dica(struct Player jogador) {
     printf("\n========== DICA ==========\n");
  
     if (jogador.localAtual == 0) { //Quintal
-        printf("VA PARA CASA, VA PARA ARVORE, VASCULHE A CAIXA, ABRA A PORTA");
+        printf("IR CASA, IR ARVORE, VER CAIXA, IR PORTA");
     }
     else if (jogador.localAtual == 1) { //Salão principal
-        printf("VA PARA MESA DE JANTAR, VA PARA COMODA, EXAMINE O RETRATO, VA PARA O ARMARIO, EXAMINE AS MANCHAS, VA PARA COZINHA, VA PARA O CORREDOR");
+        printf("IR MESA, IR COMODA, VER RETRATO, IR ARMARIO, VER MANCHAS, IR COZINHA, IR CORREDOR");
     }
     else if (jogador.localAtual == 2) { //Cozinha
-        printf("ABRA A GELADEIRA, EXAMINE A PIA, EXAMINE A MESA, VASCULHE O ARMARIO, EXAMINE O FOGAO, VOLTE PARA SALA, VA PARA O CORREDOR");
+        printf("IR GELADEIRA, VER PIA, VER MESA, VER ARMARIO, VER FOGAO, IR SALA, IR CORREDOR");
     }
     else if (jogador.localAtual == 3) { //Corredor
-        printf("VA PARA BIBLIOTECA, VA PARA O BANHEIRO, VA PARA O QUARTO");
+        printf("IR BIBLIOTECA, IR BANHEIRO, IR QUARTO");
 
     }
     else if (jogador.localAtual == 4) { //Biblioteca
@@ -297,22 +309,23 @@ void usarCura(struct Player *jogador, struct Item itens[]){
     }
 
 }
-
+//COMANDOS PARA USAR - VER, IR, DICA, USAR
 void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens) {
     char comando[100];
     int caiuGalho = 0;
- 
+    
+    printf("VER [ALVO], IR [ALVO], DICA, USAR [OBJETO]\n");
     while (jogador->localAtual == 0 && jogador->vida > 0) {
-        printf("\nOK, "); // Exibe a mensagem OK na tela
+        printf("Comandos \nOK, "); // Exibe a mensagem OK na tela
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
  
-        if (strcmp(comando, "VA PARA CASA") == 0) {
+        if (strcmp(comando, "IR CASA") == 0) {
             //imagem da porta
             printf("\nVoce se aproxima da casa.\n");
             printf("A porta principal esta trancada.\n");
         }
  
-        else if (strcmp(comando, "VA PARA ARVORE") == 0) {
+        else if (strcmp(comando, "IR ARVORE") == 0) {
             printf("\nVoce se aproxima da arvore antiga.\n");
             //imagem da arvore
  
@@ -330,7 +343,7 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
  
-        else if (strcmp(comando, "VASCULHE A CAIXA") == 0) {
+        else if (strcmp(comando, "VER CAIXA") == 0) {
             if (itens[0].coletado == false) {
                 printf("\nVoce encontrou uma chave!\n");
                 itens[0].coletado = true;
@@ -342,7 +355,7 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
  
-        else if (strcmp(comando, "ABRA A PORTA") == 0 ||strcmp(comando, "abra a porta") == 0 ||strcmp(comando, "Abra a porta") == 0) {
+        else if (strcmp(comando, "IR PORTA") == 0) {
             
             if (itens[0].coletado == true) {
                 printf("\nVoce utiliza a chave.\n");
@@ -358,16 +371,7 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
  
-        else if (strcmp(comando, "DICA") == 0) {
-            Dica(*jogador);
-        }
- 
-        else if (strcmp(comando, "OLHAR") == 0) {
-            mostrarAmbiente(jogador->localAtual, ambientes);
-        }
-
-        else if(strcmp(comando, "USAR CURA") == 0){
-            usarCura(jogador, itens);
+        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
         }
  
         else {
@@ -388,19 +392,19 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
         printf("\nOK, "); // Exibe a mensagem OK na tela
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
 
-        if (strcmp(comando, "VA PARA MESA DE JANTAR") == 0 ||strcmp(comando, "va para mesa de jantar") == 0 ||strcmp(comando, "Va para mesa de jantar") == 0) {
+        if (strcmp(comando, "IR MESA") == 0) {
             //imagem da mesa
             printf("\nVoce se aproxima da mesa.\n");
             printf("Nela ha as mesmas manchas da parede.\n");
         }
  
-        else if (strcmp(comando, "VA PARA COMODA") == 0 ||strcmp(comando, "va para comoda") == 0 ||strcmp(comando, "Va para comoda") == 0) {
+        else if (strcmp(comando, "IR COMODA") == 0) {
             printf("\nVoce se aproxima da comoda.\n");
             printf("Nela ha um retrato da familia Mendes.\n");
             //imagem da comoda
         }
  
-        else if (strcmp(comando, "EXAMINE O RETRATO") == 0 ||strcmp(comando, "examine o retrato") == 0 ||strcmp(comando, "Examine o retrato") == 0) {
+        else if (strcmp(comando, "VER RETRATO") == 0) {
             printf("\nVoce olha atras dele, e vem uma anotação\n");
             puts("O que esta debaixo desta casa nunca deveria ter sido trazido para a superficie.\n"
                 "Se os alarmes começarem, nao tente correr. Descubra como desliga-los"
@@ -408,7 +412,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
            //mostre um retrato
         }
 
-        else if (strcmp(comando, "VA PARA O ARMARIO") == 0 ||strcmp(comando, "va para o armario") == 0 ||strcmp(comando, "Va para o armario") == 0) {
+        else if (strcmp(comando, "IR ARMARIO") == 0 || strcmp(comando, "VER ARMARIO") == 0) {
             
             if (itens[1].coletado == false) {
                 printf("\nVoce abre o armario e ve algumas baratas passando dentro dele");
@@ -423,7 +427,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
             }
         }
 
-        else if (strcmp(comando, "EXAMINE AS MANCHAS") == 0 ||strcmp(comando, "examine as manchas") == 0 ||strcmp(comando, "Examine as manchas") == 0) {
+        else if (strcmp(comando, "VER MANCHAS") == 0) {
             if(examinar == 0){
                 printf("\nVoce chega perto das manchas que são bem escuras e tem o cheiro ruim.\n");
                 printf("Voce nunca viu isso antes. Deseja tocar 1(SIM) 2(NAO).\n");
@@ -447,8 +451,8 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
 
                     printf("\nVoce tem 20 segundos para se esconder!\n");
                     printf("\nLugares disponiveis:\n");
-                    printf("- ESCONDA ATRAS DO ARMARIO\n");
-                    printf("- ESCONDA EMBAIXO DA MESA\n");
+                    printf("- ARMARIO\n");
+                    printf("- MESA\n");
 
                     time_t inicio = time(NULL);// Registra o horario atual e inicia a contagem dos 20 segundos
                     int tempoRestante = 20;// Variavel que armazena o tempo restante
@@ -467,13 +471,13 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
                                 esconder[pos] = '\0';// Finaliza a string colocando o caractere nulo
 
                                 // Verifica se o jogador escolheu se esconder atras do armario
-                                if (strcmp(esconder, "ESCONDA ATRAS DO ARMARIO") == 0 || strcmp(esconder, "esconda atras do armario") == 0) {
+                                if (strcmp(esconder, "IR ARMARIO") == 0) {
                                     printf("\n\nVoce se esconde atras do armario.");
                                     escondido = 1;
                                 }
 
                                 // Verifica se o jogador escolheu se esconder embaixo da mesa
-                                else if (strcmp(esconder, "ESCONDA EMBAIXO DA MESA") == 0 || strcmp(esconder, "esconda embaixo da mesa") == 0) {
+                                else if (strcmp(esconder, "IR MESA") == 0) {
                                     printf("\n\nVoce se esconde embaixo da mesa.");
                                     escondido = 1;
                                 }
@@ -529,16 +533,8 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
                 printf("\nVoce ja examinou as manchas.\n");
             }
         }
- 
-        else if (strcmp(comando, "DICA") == 0) {
-            Dica(*jogador);
-        }
- 
-        else if (strcmp(comando, "OLHAR") == 0) {
-            mostrarAmbiente(jogador->localAtual, ambientes);
-        }
     
-        else if (strcmp(comando, "VA PARA A COZINHA") == 0 || strcmp(comando, "va para a cozinha") == 0 || strcmp(comando, "Va para a cozinha") == 0) {
+        else if (strcmp(comando, "IR COZINHA") == 0) {
 
             printf("\nVoce abre a porta.\n");
 
@@ -548,7 +544,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
 
-        else if (strcmp(comando, "VA PARA O CORREDOR") == 0 || strcmp(comando, "va para o corredor") == 0 || strcmp(comando, "Va para o corredor") == 0) {
+        else if (strcmp(comando, "IR CORREDOR") == 0) {
             printf("\nVoce caminha em direcao ao corredor.\n");
             printf("O ambiente fica cada vez mais escuro...\n");
 
@@ -558,8 +554,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
 
-        else if(strcmp(comando, "USAR CURA") == 0){
-            usarCura(jogador, itens);
+        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
         }
  
         else {
@@ -585,7 +580,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
         printf("\nOK, ");
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
 
-        if(strcmp(comando, "ABRA A GELADEIRA") == 0 || strcmp(comando, "abra a geladeira") == 0 || strcmp(comando, "Abra a geladeira") == 0 || strcmp(comando, "VA PARA GELADEIRA") == 0 || strcmp(comando, "va para geladeira") == 0 || strcmp(comando, "Va para geladeira") == 0){
+        if(strcmp(comando, "IR GELADEIRA") == 0 || strcmp(comando, "VER GELADEIRA") == 0){
 
             if(geladeira == 0){
 
@@ -604,7 +599,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
 
-        else if(strcmp(comando, "EXAMINE A PIA") == 0 || strcmp(comando, "examine a pia") == 0 || strcmp(comando, "Examine a pia") == 0){
+        else if(strcmp(comando, "VER PIA") == 0){
 
             if(pia == 0){
 
@@ -619,7 +614,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
 
-        else if(strcmp(comando, "EXAMINE A MESA") == 0 || strcmp(comando, "examine a mesa") == 0 || strcmp(comando, "Examine a mesa") == 0){
+        else if(strcmp(comando, "VER MESA") == 0){
 
             if(mesa == 0){
 
@@ -635,7 +630,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
 
-        else if(strcmp(comando, "VASCULHE O ARMARIO") == 0 || strcmp(comando, "vasculhe o armario") == 0 || strcmp(comando, "Vasculhe o armario") == 0){
+        else if(strcmp(comando, "VER ARMARIO") == 0){
 
             if(armario == 0){
 
@@ -649,7 +644,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
 
-        else if(strcmp(comando, "EXAMINE O FOGAO") == 0 || strcmp(comando, "examine o fogao") == 0 || strcmp(comando, "Examine o fogao") == 0){
+        else if(strcmp(comando, "VER FOGAO") == 0){
 
             if(fogao == 0){
 
@@ -664,29 +659,20 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
 
-        else if(strcmp(comando, "VOLTE PARA SALA") == 0 || strcmp(comando, "volte para sala") == 0 || strcmp(comando, "Volte para sala") == 0){
+        else if(strcmp(comando, "IR SALA") == 0){
 
             printf("\nVoce retorna para a sala principal.\n");
             jogador->localAtual = 1;
         }
 
-        else if(strcmp(comando, "VA PARA O CORREDOR") == 0 || strcmp(comando, "va para o corredor") == 0 || strcmp(comando, "va para o corredor") == 0){
+        else if(strcmp(comando, "IR CORREDOR") == 0){
 
             printf("\nVoce sai da cozinha e segue em direcao ao corredor.\n");
             jogador->localAtual = 3;
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
 
-        else if(strcmp(comando, "DICA") == 0){
-            Dica(*jogador);
-        }
-
-        else if(strcmp(comando, "OLHAR") == 0){
-            mostrarAmbiente(jogador->localAtual, ambientes);
-        }
-
-        else if(strcmp(comando, "USAR CURA") == 0){
-            usarCura(jogador, itens);
+        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
         }
 
         else{
@@ -706,7 +692,7 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
         printf("\nOK, ");
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
 
-        if(strcmp(comando, "VA PARA BIBLIOTECA") == 0 || strcmp(comando, "va para biblioteca") == 0 || strcmp(comando, "Va para biblioteca") == 0){
+        if(strcmp(comando, "IR BIBLIOTECA") == 0){
             printf("\nVoce caminha em direcao a porta da biblioteca.\n");
             printf("Voce abre a porta.\n");
             jogador->localAtual = 4;
@@ -714,29 +700,20 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
 
         }
 
-        else if(strcmp(comando, "VA PARA O BANHEIRO") == 0 || strcmp(comando, "va para o banheiro") == 0 || strcmp(comando, "Va para o banheiro") == 0){
+        else if(strcmp(comando, "IR BANHEIRO") == 0){
             printf("\nVoce caminha em direcao a porta do banheiro.\n");
             printf("Voce abre a porta.\n");
             jogador->localAtual = 5;
             printf("Você chegou no banheiro.\n");
         }
 
-        else if(strcmp(comando, "VA PARA O QUARTO") == 0 || strcmp(comando, "va para o quarto") == 0 || strcmp(comando, "Va para o quarto") == 0){
+        else if(strcmp(comando, "IR QUARTO") == 0){
             printf("\nVoce caminha ate o fim do corredor.\n");
             printf("Voce tenta abrir a porta.\n");
             printf("LOCAL NAO DESBLOQUEADO.\n");
         }
 
-        else if (strcmp(comando, "DICA") == 0) {
-            Dica(*jogador);
-        }
- 
-        else if (strcmp(comando, "OLHAR") == 0) {
-            mostrarAmbiente(jogador->localAtual, ambientes);
-        }
-
-        else if(strcmp(comando, "USAR CURA") == 0){
-            usarCura(jogador,itens);
+        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
         }
  
         else {
@@ -912,9 +889,17 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
         "A sua esquerda uma comoda coberta de poeira, e a sua direita um armario tambem empoeirado\n"
         "O armario parece estar destrancado.\n"
         "Manchas de uma substância escura se espalham pelas paredes.(elas podem ser examinadas)\n"
-        "No canto esquerdo da mesa, tem uma porta que leva a cozinha.\n"
+        "No canto esquerdo da mesa, tem uma porta que leva a cozinha e um corredor a frente.\n"
         );
-    strcpy(ambientes[1].arteASCII,"x");
+    strcpy(ambientes[1].arteASCII,
+        "|   _______ [porta]     ____              |\n"
+        "|   |     |             |   | [corredor]  |\n"
+        "|   |     |             |   |    ______ _ |\n"
+        "|__  _   @|                   |____|  |   |\n"
+        "| | . |   |   ____________    |____|  |   |\n"
+        "| | . |   |    |        |     |    |  |   |\n"
+    
+    );
     ambientes[1].saidas[0] = 3;//CORREDOR
     ambientes[1].saidas[1] = 0;//ENTRADA
     ambientes[1].saidas[2] = 2;//COZINHA
