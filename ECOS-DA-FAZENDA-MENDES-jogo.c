@@ -94,7 +94,7 @@ void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) {
     }
 } 
 
-int salvarJogo(char *caminho, struct Player jogador){
+int salvarJogo(char *caminho, struct Player jogador, struct Enigma enigmas[]){
 
     FILE *arquivo = fopen(caminho, "w");
 
@@ -103,7 +103,8 @@ int salvarJogo(char *caminho, struct Player jogador){
 
         return 0;
     }
-    //nome;vida;localAtual;qtd_itens;inventario;//////////enigmas quando implementar//////////////////////////////////
+
+    //nome;vida;localAtual;qtd_itens;inventario;enigmas
     fprintf(arquivo,"%s;%d;%d;%d;",jogador.nome, jogador.vida, jogador.localAtual, jogador.qtd_itens);
 
     int i;
@@ -114,12 +115,18 @@ int salvarJogo(char *caminho, struct Player jogador){
         }
     }
 
+    // Salva o estado dos tres enigmas
+    for(i = 0; i < 3; i++){
+        fprintf(arquivo,"%d;", enigmas[i].resolvido);
+    }
+
     fclose(arquivo);
 
     return 1;
 }
 
-int carregarJogo(char *caminho, struct Player *jogador){
+int carregarJogo(char *caminho, struct Player *jogador, struct Enigma enigmas[]){
+
     FILE *arquivo = fopen(caminho, "r");
 
     if(arquivo == NULL){
@@ -129,15 +136,23 @@ int carregarJogo(char *caminho, struct Player *jogador){
 
     if(fscanf(arquivo,"%49[^;];%d;%d;%d;", jogador->nome, &jogador->vida, &jogador->localAtual, &jogador->qtd_itens) != 4){
         printf("Arquivo de save corrompido ou vazio!\n");
-         fclose(arquivo);
+        fclose(arquivo);
         return 0;
     }
+
     int i;
+
     for (i = 0; i < jogador->qtd_itens; i++) {
         fscanf(arquivo, "%d;", &jogador->inventario[i]);
     }
 
+    // Carrega o estado dos tres enigmas
+    for(i = 0; i < 3; i++){
+        fscanf(arquivo, "%d;", &enigmas[i].resolvido);
+    }
+
     fclose(arquivo);
+
     return 1;
 }
 
@@ -170,7 +185,7 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
             acao[j] = (char)toupper((unsigned char)acao[j]);
         }
 
-        token = strtok(NULL, ""); 
+        token = strtok(NULL, " "); 
         if (token != NULL) {
             while (*token == ' ') token++;
             snprintf(objeto, sizeof(objeto), "%s", token);
@@ -266,9 +281,9 @@ void Dica(struct Player jogador) {
     }
     else if (jogador.localAtual == 3) { //Corredor
         printf("IR BIBLIOTECA, IR BANHEIRO, IR QUARTO");
-
     }
-    else if (jogador.localAtual == 4) { //Biblioteca
+    else if (jogador.localAtual == 4) { // Biblioteca
+        printf("VER MESA, VER ESTANTE, LER DOCUMENTOS, ABRIR COFRE, IR CORREDOR, LER DOCUMENTO, LER RELATORIO");
     }
     else if (jogador.localAtual == 5) { //Banheiro
     }
@@ -724,13 +739,271 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
     }        
 }
 
-void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
+int resolverCofre(int segundos) {
+
+    time_t inicio = time(NULL); // Registra o horario atual e inicia a contagem do tempo
+
+    int tempoRestante = segundos; // Armazena o tempo restante
+    int pos = 0; // Indica a posicao atual do vetor senha
+    int tecla; // Armazena a tecla pressionada pelo jogador
+    char senha[10] = ""; // Armazena os numeros digitados pelo jogador
+
+    printf("\nSENSOR ATIVADO!\n");
+    printf("Voce tem 60 segundos para abrir o cofre!\n");
+    printf("\nDigite a senha: ");
+
+    while (difftime(time(NULL), inicio) < segundos) { // Continua enquanto o tempo decorrido for menor que o tempo limite
+
+
+        if (_kbhit()) { // Verifica se alguma tecla foi pressionada, sem interromper a contagem do tempo
+
+            tecla = getch(); // Captura a tecla pressionada sem precisar apertar ENTER
+
+            if (tecla == '\r') { // Verifica se o jogador pressionou ENTER
+
+                senha[pos] = '\0'; // Finaliza a string colocando o caractere nulo
+
+                
+                if (strcmp(senha, "2307") == 0) {
+                    return 1; // Retorna 1 indicando que o cofre foi aberto
+                }
+
+                printf("\nSenha incorreta! Tente novamente: ");
+
+                pos = 0; // Reinicia a posicao do vetor
+                senha[0] = '\0'; // Limpa a senha anterior
+            }
+
+            else if (tecla == '\b' && pos > 0) { // Verifica se o jogador pressionou BACKSPACE
+
+                pos--; 
+                senha[pos] = '\0'; // Remove o ultimo caractere digitado
+
+                printf("\b \b"); // Apaga visualmente o ultimo caractere da tela
+            }
+
+            else if (tecla >= '0' && tecla <= '9' && pos < 9) { // Verifica se a tecla pressionada e um numero e se ainda existe espaco no vetor
+
+                senha[pos] = tecla; // Armazena o numero na posicao atual
+                pos++; 
+
+                printf("%c", tecla); // Exibe o numero digitado na tela
+            }
+        }
+
+        int novoTempo = segundos - (int)difftime(time(NULL), inicio); // Calcula o tempo restante subtraindo o tempo decorrido do tempo inicial
+
+        if (novoTempo != tempoRestante) { // Verifica se o tempo restante mudou
+
+            tempoRestante = novoTempo; // Atualiza o tempo restante
+
+            printf("\nTempo restante: %d segundos\n", tempoRestante); // Exibe o tempo restante
+            printf("Senha: %s", senha); // Exibe novamente a senha que esta sendo digitada
+        }
+    }
+
+    return 0; // Retorna 0 indicando que o tempo acabou sem acertar a senha
+}
+
+void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]) {
+
     char comando[100];
+
+    int mesa = 0;
+    int estante = 0;
+    int documentos = 0;
+    int relatoriocomposto = 0;
+    int documentoscontencao = 0;
+
     while (jogador->localAtual == 4 && jogador->vida > 0) {
+
         printf("\nOK, ");
+
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
-        int i;
-        scanf("%d", &i);
+
+        if (strcmp(comando, "VER MESA") == 0) {
+
+            if (mesa == 0) {
+
+                printf("\nVoce se aproxima da mesa.\n");
+                printf("Existem diversos documentos espalhados sobre ela.\n");
+                printf("Alguns parecem estar relacionados a pesquisas cientificas.\n");
+
+                mesa = 1;
+            }
+
+            else {
+                printf("\nVoce ja examinou a mesa.\n");
+            }
+        }
+
+        else if (strcmp(comando, "VER ESTANTE") == 0) {
+
+            if (estante == 0) {
+
+                printf("\nVoce observa os livros da estante.\n");
+                printf("Algo parece estranho na parte inferior.\n");
+                printf("Ao afastar alguns livros, voce encontra um cofre escondido!\n");
+
+                estante = 1;
+            }
+
+            else {
+                printf("\nO cofre continua escondido atras dos livros.\n");
+            }
+        }
+
+        else if (strcmp(comando, "LER DOCUMENTOS") == 0) {
+
+            if (mesa == 1) {
+
+                if (documentos == 0) {
+
+                    printf("\n========== DOCUMENTOS ==========\n");
+
+                    puts("\nREGISTRO DE EXPERIMENTOS:"
+                         "\nProjeto M-13."
+                         "\nOs primeiros testes foram iniciados em 2023.");
+
+                    puts("\nANOTACAO DO PESQUISADOR:"
+                         "\nO projeto comecou no mes 07."
+                         "\nAugusto exige que essas informacoes sejam utilizadas"
+                         "\nnos mecanismos de seguranca.");
+
+                    puts("\nREGISTRO DE SEGURANCA:"
+                         "\nO cofre utiliza uma senha de quatro digitos."
+                         "\nNos documentos tem dicas sobre ela.");
+
+                    printf("\nVoce encontrou pistas sobre a senha do cofre.\n");
+
+                    documentos = 1;
+                }
+
+                else {
+                    printf("\nVoce ja leu os documentos.\n");
+                }
+            }
+
+            else {
+                printf("\nPrimeiro examine a mesa.\n");
+            }
+        }
+
+        else if (strcmp(comando, "ABRIR COFRE") == 0) {
+
+            if (enigmas[0].resolvido == true) {
+
+                printf("\nO cofre ja esta aberto.\n");
+            }
+
+            else if (estante == 0) {
+
+                printf("\nVoce ainda nao encontrou o cofre.\n");
+            }
+
+            else if (documentos == 0) {
+
+                printf("\nVoce precisa investigar os documentos antes.\n");
+            }
+
+            else {
+
+                printf("\nVoce se aproxima do cofre.\n");
+                printf("Ao tentar acessar o mecanismo, um sensor e ativado!\n");
+
+                if (resolverCofre(60) == 1) {
+
+                    printf("\nSENHA CORRETA!\n");
+                    printf("O cofre foi aberto.\n");
+
+                    enigmas[0].resolvido = true;
+
+                    printf("\nDentro do cofre voce encontra:\n");
+                    printf("- Um cartao de acesso ao laboratorio.\n");//ITEM
+                    itens[3].coletado = true;
+                    printf("- Relatorios sobre o Composto M-13.\n");
+                    relatoriocomposto = 1;
+                    printf("- Documentos sobre o sistema de contencao.\n");
+                    documentoscontencao = 1;
+
+                    printf("\nO alarme e desativado.\n");
+                    printf("Os passos de Augusto se afastam lentamente...\n");
+                }
+
+                else {
+
+                    printf("\nO tempo acabou!\n");
+                    printf("Augusto encontrou voce na biblioteca.\n");
+                    printf("GAME OVER!\n");
+
+                    jogador->vida = 0;
+                }
+            }
+        }
+
+        else if((strcmp(comando, "LER RELATORIO") == 0)){
+            if(relatoriocomposto == 1){
+                puts("\nPROJETO M-13 — RELATÓRIO DE PESQUISA\n"
+                "Data: 07/2023\n"
+                "Responsável: Dr. Augusto Mendes\n"
+                "Classificação: Confidencial\n"
+                "\nObjetivo do projeto:\n"
+                "\nO Composto M-13 foi desenvolvido com o objetivo de estimular a regeneração celular e acelerar a recuperação de tecidos danificados.\n"
+                "\nResultados dos experimentos:\n"
+                "- Os primeiros testes apresentaram resultados positivos na regeneração de tecidos.\n"
+                "- Os indivíduos expostos demonstraram alterações no sistema nervoso.\n"
+                "- Foram registrados episódios de agressividade extrema e perda de controle comportamental.\n"
+                "- Em estágios avançados, surgiram alterações físicas e crescimento de estruturas semelhantes a fungos pelo corpo.\n"
+                "\nObservação do pesquisador:\n"
+                "Os resultados são promissores, mas os efeitos neurológicos continuam sendo um problema. A família Mendes apresentou reações inesperadas após a exposição ao composto.\n"
+                "\nÚltima anotação:\n"
+                "Os experimentos devem continuar. Não podemos permitir que o projeto seja encerrado.\n"
+                "\nIndivíduo J-02 apresenta resistência incomum ao composto. Permanece isolado na instalação até nova avaliação.\n");
+            }
+            else{
+                printf("Voce nao achou esse relatorio.");
+            }
+        }
+
+        else if((strcmp(comando, "LER DOCUMENTO") == 0)){
+            if(documentoscontencao == 1){
+                puts("\nPROTOCOLO DE CONTENÇÃO — INSTALAÇÃO MENDES\n"
+                "\nClassificação: Risco biológico elevado.\n"
+                "\nAVISO:\n"
+                "Após os últimos incidentes, foram estabelecidas medidas de segurança para evitar a propagação do Composto M-13.\n"
+                "\nProcedimentos de segurança:\n"
+                "1. Evite contato físico com indivíduos infectados.\n"
+                "2. Não permaneça em áreas onde houver sinais de atividade biológica.\n"
+                "3. Portas de contenção devem permanecer trancadas.\n"
+                "4. O sistema de alarme deve ser utilizado apenas em situações extremas.\n"
+                "ATENÇÃO — SISTEMA DE ALARME:\n"
+                "\nOs alarmes sonoros podem atrair indivíduos infectados para a origem do sinal.\n"
+                "A ativação desnecessária do sistema pode comprometer toda a instalação.\n"
+                "\nÚltima atualização:\n"
+                "Após a falha no sistema de contenção, os indivíduos infectados passaram a circular livremente por determinadas áreas da propriedade. A instalação não é mais considerada segura.\n");
+            }
+            else{
+                printf("Voce nao achou este documento.");
+            }
+        }
+
+        else if (strcmp(comando, "IR CORREDOR") == 0) {
+
+            printf("\nVoce sai da biblioteca e retorna ao corredor.\n");
+
+            jogador->localAtual = 3;
+
+            mostrarAmbiente(jogador->localAtual, ambientes);
+        }
+
+        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
+        }
+
+        else {
+            printf("\nComando invalido!\n");
+        }
+
+        ambientes[4].visitado = true;
     }
 }
 
@@ -955,7 +1228,14 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     //BIBLIOTECA
     ambientes[4].id = 4;
     strcpy(ambientes[4].nome,"Biblioteca");
-    strcpy(ambientes[4].descricao,"descrição");
+    strcpy(ambientes[4].descricao,
+    "\nVoce esta na Biblioteca da Fazenda Mendes.\n"
+    "O ambiente e amplo, silencioso e coberto por uma espessa camada de poeira.\n"
+    "Diversas estantes repletas de livros ocupam as paredes.\n"
+    "No centro da sala, uma mesa sustenta varios documentos e relatorios.\n"
+    "Alguns livros parecem estar fora do lugar, principalmente em uma das estantes.\n"
+    "Talvez seja interessante examinar a mesa, os documentos e as estantes.\n"
+    "Pode haver algo importante escondido neste lugar.");
     strcpy(ambientes[4].arteASCII,"x");
     ambientes[4].saidas[0] = 3;
     ambientes[4].saidas[1] = -1;
@@ -1020,7 +1300,7 @@ int main() {
 
     struct Player jogador;
     struct Ambiente ambientes[8];
-    struct Item itens[3];
+    struct Item itens[4];
     
     itens[0].id = 0;
     strcpy(itens[0].nome, "Chave Principal");
@@ -1039,6 +1319,17 @@ int main() {
     strcpy(itens[2].descricao, "Pode ser utilizada para curar sua vida (Digite: USAR CURA)");
     itens[2].coletado = false;
     itens[2].utilizado = false;
+
+    itens[3].id = 3;
+    strcpy(itens[3].nome, "Cartao de acesso");
+    strcpy(itens[3].descricao, "Pode ser utilizado para abrir o laboratorio");
+    itens[3].coletado = false;
+    itens[3].utilizado = false;
+
+    struct Enigma enigmas[3];
+
+    enigmas[0].id = 0;
+    enigmas[0].resolvido = false;
 
     int comecar = 0;
     do {
@@ -1071,7 +1362,7 @@ int main() {
         }
 
         else if (jogador.localAtual == 4) { //FASE 5
-            jogarBiblioteca(&jogador, ambientes, itens); //Puzzle com 3 min - cofre
+            jogarBiblioteca(&jogador, ambientes, itens, enigmas); //Puzzle com 3 min - cofre
         }
 
         else if (jogador.localAtual == 5) { //FASE 6
