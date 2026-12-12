@@ -94,7 +94,7 @@ void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) {
     }
 } 
 
-int salvarJogo(char *caminho, struct Player jogador, struct Enigma enigmas[]){
+int salvarJogo(char *caminho, struct Player jogador){
 
     FILE *arquivo = fopen(caminho, "w");
 
@@ -104,7 +104,7 @@ int salvarJogo(char *caminho, struct Player jogador, struct Enigma enigmas[]){
         return 0;
     }
 
-    //nome;vida;localAtual;qtd_itens;inventario;enigmas
+    //nome;vida;localAtual;qtd_itens;inventario
     fprintf(arquivo,"%s;%d;%d;%d;",jogador.nome, jogador.vida, jogador.localAtual, jogador.qtd_itens);
 
     int i;
@@ -115,17 +115,12 @@ int salvarJogo(char *caminho, struct Player jogador, struct Enigma enigmas[]){
         }
     }
 
-    // Salva o estado dos tres enigmas
-    for(i = 0; i < 3; i++){
-        fprintf(arquivo,"%d;", enigmas[i].resolvido);
-    }
-
     fclose(arquivo);
 
     return 1;
 }
 
-int carregarJogo(char *caminho, struct Player *jogador, struct Enigma enigmas[]){
+int carregarJogo(char *caminho, struct Player *jogador){
 
     FILE *arquivo = fopen(caminho, "r");
 
@@ -286,6 +281,7 @@ void Dica(struct Player jogador) {
         printf("VER MESA, VER ESTANTE, LER DOCUMENTOS, ABRIR COFRE, IR CORREDOR, LER DOCUMENTO, LER RELATORIO");
     }
     else if (jogador.localAtual == 5) { //Banheiro
+        printf("VER DUTO, VER ESPELHO, VER PIA, IR CORREDOR");
     }
     else if (jogador.localAtual == 6) { //Quarto
     }
@@ -1008,12 +1004,108 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
 }
 
 void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
+    
     char comando[100];
+    int duto = 0;
+    int espelho = 0;
+    int pia = 0;
+
     while (jogador->localAtual == 5 && jogador->vida > 0) {
+
         printf("\nOK, ");
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
-        int i;
-        scanf("%d", &i);
+
+        // EXAMINAR O DUTO
+        if(strcmp(comando, "VER DUTO") == 0 || strcmp(comando, "OLHAR DUTO") == 0){
+
+            if(duto == 0){
+
+                printf("\nVoce se aproxima do duto de ventilacao.\n");
+                printf("O interior esta completamente escuro.\n");
+                printf("Voce aproxima o rosto para tentar enxergar melhor...\n");
+
+                printf("\nAAAAAAAAH! UM RATO!\n");
+                printf("O animal salta para fora do duto!\n");
+                printf("Voce se assusta, recua rapidamente e bate a cabeca na parede!\n");
+
+                aplicarDano(jogador, 50);
+
+                printf("\nVoce perdeu 50 de vida!\n");
+                printf("Vida atual: %d\n", jogador->vida);
+
+                duto = 1;
+            }
+
+            else{
+                printf("\nVoce olha novamente para o duto.\n");
+                printf("O rato ja desapareceu. Melhor nao mexer nisso novamente.\n");
+            }
+        }
+
+        // EXAMINAR O ESPELHO
+        else if(strcmp(comando, "VER ESPELHO") == 0){
+
+            if(espelho == 0){
+
+                printf("\nVoce limpa parte do espelho embaçado.\n");
+                printf("Seu reflexo parece estranho sob a luz fraca.\n");
+                printf("Por um instante, voce tem a impressao de ver alguem atras de voce...\n");
+
+                espelho = 1;
+            }
+
+            else{
+                printf("\nVoce olha novamente para o espelho.\n");
+                printf("Apenas seu reflexo aparece.\n");
+            }
+        }
+
+        // EXAMINAR A PIA
+        else if(strcmp(comando, "VER PIA") == 0){
+
+            if(pia == 0){
+
+                printf("\nVoce se aproxima da pia.\n");
+                printf("A torneira esta enferrujada e pinga lentamente.\n");
+                printf("Uma substancia escura cobre o ralo.\n");
+                printf("Parece ser a mesma substancia encontrada nas paredes da sala.\n");
+
+                pia = 1;
+            }
+
+            else{
+                printf("\nVoce ja examinou a pia.\n");
+            }
+        }
+
+        // VOLTAR PARA O CORREDOR
+        else if(strcmp(comando, "IR CORREDOR") == 0){
+
+            printf("\nVoce abre a porta e retorna ao corredor.\n");
+
+            jogador->localAtual = 3;
+
+            mostrarAmbiente(jogador->localAtual, ambientes);
+        }
+
+        // COMANDOS GERAIS
+        else if (
+            strcmp(comando, "DICA") == 0 ||
+            strcmp(comando, "VER") == 0 ||
+            strcmp(comando, "OLHAR") == 0 ||
+            strcmp(comando, "USAR CURA") == 0 ||
+            strcmp(comando, "INVENTARIO") == 0 ||
+            strcmp(comando, "SALVAR") == 0 ||
+            strcmp(comando, "CARREGAR") == 0 ||
+            strncmp(comando, "ENCONTRAR ", 10) == 0
+        ){
+        }
+
+        else{
+            printf("\nComando invalido!\n");
+        }
+
+        ambientes[5].visitado = true;
     }
 }
 
@@ -1247,8 +1339,26 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     //BANHEIRO
     ambientes[5].id = 5;
     strcpy(ambientes[5].nome,"Banheiro");
-    strcpy(ambientes[5].descricao,"descrição");
-    strcpy(ambientes[5].arteASCII,"x");
+    strcpy(ambientes[5].descricao,
+        "\nVoce esta no banheiro da Fazenda Mendes.\n"
+        "O ambiente e pequeno, umido e mal iluminado.\n"
+        "Um espelho antigo esta pendurado acima da pia.\n"
+        "A torneira apresenta sinais de ferrugem.\n"
+        "Ao lado da parede existe um duto de ventilacao.\n"
+        "O interior do duto parece estar completamente escuro.\n"
+        "Talvez seja interessante investigar a pia, o espelho e o duto."
+    );
+    strcpy(ambientes[5].arteASCII,
+        "       ______________________\n"
+        "      |       ______         |\n"
+        "      |      |      |   ____  |\n"
+        "      |      |ESPELHO|  |    | |\n"
+        "      |      |______|  |DUTO| |\n"
+        "      |         O       |____| |\n"
+        "      |       __|__            |\n"
+        "      |      |     |           |\n"
+        "      |______|_____|___________|\n"
+    );
     ambientes[5].saidas[0] = 3;
     ambientes[5].saidas[1] = -1;
     ambientes[5].saidas[2] = -1;
@@ -1370,11 +1480,11 @@ int main() {
         }
 
         else if (jogador.localAtual == 6) { //FASE 7
-            jogarQuarto(&jogador, ambientes, itens); //Puzzle com 3 min - abrir passagem
+            jogarQuarto(&jogador, ambientes, itens, enigmas); //Puzzle com 1 min - abrir passagem
         }
 
         else if (jogador.localAtual == 7) { //FASE 8
-            jogarLaboratorio(&jogador, ambientes, itens); //Puzzle com 2 min pra fugir - fuigir da casa
+            jogarLaboratorio(&jogador, ambientes, itens, enigmas); //Puzzle com 30 sec pra fugir - fuigir da casa
         }
 
     }
