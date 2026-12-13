@@ -540,54 +540,64 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
                 printf("- ARMARIO\n");
                 printf("- MESA\n");
 
-                time_t inicio = time(NULL);
-                int tempoRestante = 20;
+                time_t inicio = time(NULL); // Registra o horario atual para iniciar a contagem dos 20 segundos
+                int tempoRestante = 20; // Define o tempo limite para o jogador tomar uma decisao
                 int pos = 0;
-                int tecla;
+                int tecla; // Variavel que armazena cada tecla pressionada pelo jogador
                 int escondido = 0;
                 char esconder[100] = "";
-
                 printf("\nDigite seu comando: ");
 
-                while (difftime(time(NULL), inicio) < 20 && escondido == 0) {
-                    if (_kbhit()) {
-                        tecla = getch();
+                while (difftime(time(NULL), inicio) < 20 && escondido == 0) { // Mantem o programa funcionando enquanto houver tempo e o jogador nao estiver escondido
 
-                        if (tecla == '\r') {
-                            esconder[pos] = '\0';
+                    if (_kbhit()) { // Verifica se alguma tecla foi pressionada, sem interromper a contagem do tempo
+
+                        tecla = getch(); // Captura a tecla pressionada pelo jogador
+
+                        if (tecla == '\r') { // Verifica se o jogador pressionou ENTER
+
+                            esconder[pos] = '\0'; // Finaliza a string, indicando onde o comando digitado termina
 
                             if (strcmp(esconder, "IR ARMARIO") == 0) {
                                 printf("\n\nVoce se esconde atras do armario.");
-                                escondido = 1;
+                                escondido = 1; 
                             }
+
                             else if (strcmp(esconder, "IR MESA") == 0) {
                                 printf("\n\nVoce se esconde embaixo da mesa.");
-                                escondido = 1;
+                                escondido = 1; 
                             }
+
                             else {
                                 printf("\nComando invalido! Tente novamente: ");
-                                pos = 0;
+
+                                pos = 0; // Reinicia a posicao e limpa o conteudo digitado anteriormente
                                 esconder[0] = '\0';
                             }
                         }
-                        else if (tecla == '\b' && pos > 0) {
+
+                        else if (tecla == '\b' && pos > 0) { // Verifica se o jogador pressionou BACKSPACE e se existe algum caractere para apagar
+
                             pos--;
-                            esconder[pos] = '\0';
-                            printf("\b \b");
+                            esconder[pos] = '\0'; // Remove o ultimo caractere digitado
+                            printf("\b \b"); // Apaga o caractere da tela
                         }
-                        else if (pos < 99 && tecla >= 32 && tecla <= 126) {
-                            esconder[pos] = tecla;
+
+                        else if (pos < 99 && tecla >= 32 && tecla <= 126) { // Verifica se a tecla digitada representa um caractere visivel e se ainda existe espaco na string
+
+                            esconder[pos] = tecla; // Armazena o caractere na posicao atual da string
                             pos++;
-                            printf("%c", tecla);
+                            printf("%c", tecla); // Exibe o caractere digitado na tela
                         }
                     }
 
-                    int novoTempo = 20 - (int)difftime(time(NULL), inicio);
+                    int novoTempo = 20 - (int)difftime(time(NULL), inicio); // Calcula quantos segundos ainda restam a partir do horario inicial
 
-                    if (novoTempo != tempoRestante) {
-                        tempoRestante = novoTempo;
-                        printf("\nTempo restante: %d segundos\n", tempoRestante);
-                        printf("Comando: %s", esconder);
+                    if (novoTempo != tempoRestante) { // Verifica se o tempo restante mudou
+
+                        tempoRestante = novoTempo; // Atualiza o valor do tempo restante
+                        printf("\nTempo restante: %d segundos\n", tempoRestante); // Exibe o tempo atualizado na tela
+                        printf("Comando: %s", esconder); // Mostra o comando que o jogador esta digitando
                     }
                 }
 
@@ -779,46 +789,56 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
 
 int resolverCofre(int segundos) {
 
-    time_t inicio = time(NULL);
-    int tempoRestante = segundos;
-    int pos = 0;
-    int tecla;
+    time_t inicio = time(NULL); // Registra o horario atual para iniciar a contagem do tempo
+    int tempoRestante = segundos; // Define o tempo restante inicialmente com o valor recebido pela variavel segundos
+    int pos = 0; // Controla a posicao onde o proximo digito sera armazenado na string
+    int tecla; // Variavel que armazena cada tecla pressionada pelo jogador
     char senha[10] = "";
 
     printf("\nSENSOR ATIVADO!\n");
     printf("Voce tem 60 segundos para abrir o cofre!\n");
     printf("\nDigite a senha: ");
 
-    while (difftime(time(NULL), inicio) < segundos) {
-        if (_kbhit()) {
-            tecla = getch();
+    while (difftime(time(NULL), inicio) < segundos) { // Mantem o programa funcionando enquanto o tempo nao acabar
 
-            if (tecla == '\r') {
-                senha[pos] = '\0';
+        if (_kbhit()) { // Verifica se alguma tecla foi pressionada sem interromper a contagem do tempo
 
-                if (strcmp(senha, "2307") == 0) {
-                    return 1;
+            tecla = getch(); // Captura a tecla pressionada pelo jogador
+
+            if (tecla == '\r') { // Verifica se o jogador pressionou ENTER
+
+                senha[pos] = '\0'; // Finaliza a string, indicando onde a senha termina
+
+                if (strcmp(senha, "2307") == 0) { // Verifica se a senha digitada corresponde a senha correta
+
+                    return 1; // Retorna 1 indicando que o jogador conseguiu abrir o cofre
                 }
 
                 printf("\nSenha incorreta! Tente novamente: ");
-                pos = 0;
-                senha[0] = '\0';
+
+                pos = 0; // Reinicia a posicao para permitir digitar uma nova senha
+                senha[0] = '\0'; // Limpa o conteudo anterior da string
             }
-            else if (tecla == '\b' && pos > 0) {
+
+            else if (tecla == '\b' && pos > 0) { // Verifica se o jogador pressionou BACKSPACE e se existe algum digito para apagar
+
                 pos--;
-                senha[pos] = '\0';
-                printf("\b \b");
+                senha[pos] = '\0'; // Remove o ultimo digito digitado
+                printf("\b \b"); // Apaga o digito da tela
             }
-            else if (tecla >= '0' && tecla <= '9' && pos < 9) {
-                senha[pos] = tecla;
+
+            else if (tecla >= '0' && tecla <= '9' && pos < 9) { // Verifica se a tecla pressionada e um numero e se ainda existe espaco na string
+
+                senha[pos] = tecla; // Armazena o numero digitado na posicao atual da string
                 pos++;
-                printf("%c", tecla);
+                printf("%c", tecla); // Exibe o numero digitado na tela
             }
         }
 
-        int novoTempo = segundos - (int)difftime(time(NULL), inicio);
+        int novoTempo = segundos - (int)difftime(time(NULL), inicio); // Calcula quantos segundos ainda restam para o jogador abrir o cofre
+ 
+        if (novoTempo != tempoRestante) { // Verifica se o tempo restante sofreu alguma alteracao
 
-        if (novoTempo != tempoRestante) {
             tempoRestante = novoTempo;
             printf("\nTempo restante: %d segundos\n", tempoRestante);
             printf("Senha: %s", senha);
@@ -1074,53 +1094,53 @@ void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct It
 
 int resolverSenhaQuarto(int segundos) {
 
-    time_t inicio = time(NULL);
-    int tempoRestante = segundos;
-    int pos = 0;
-    int tecla;
-    char senha[10] = "";
+    time_t inicio = time(NULL); //Registra o horario atual para iniciar a contagem do tempo
+    int tempoRestante = segundos; //Define o tempo restante inicialmente
+    int pos = 0; //Controla a posicao onde o proximo digito sera armazenado
+    int tecla; //Armazena cada tecla pressionada pelo jogador
+    char senha[10] = ""; 
 
-    printf("\nSENSOR ATIVADO!\n");
-    printf("VOCE TEM 180 SEGUNDOS PARA ABRIR O COMPARTIMENTO!\n");
+    printf("\nSENSOR ATIVADO!\n"); 
+    printf("VOCE TEM 180 SEGUNDOS PARA ABRIR O COMPARTIMENTO!\n"); 
     printf("\nDigite a senha: ");
 
-    while (difftime(time(NULL), inicio) < segundos) {
-        if (_kbhit()) {
-            tecla = getch();
+    while (difftime(time(NULL), inicio) < segundos) { //Mantem o programa funcionando enquanto o tempo nao acabar
+        if (_kbhit()) { //Verifica se alguma tecla foi pressionada sem interromper a contagem do tempo
+            tecla = getch(); //Captura a tecla pressionada pelo jogador
 
-            if (tecla == '\r') {
-                senha[pos] = '\0';
+            if (tecla == '\r') { //Verifica se o jogador pressionou ENTER
+                senha[pos] = '\0'; //Finaliza a string, indicando onde a senha termina
 
-                if (strcmp(senha, "2407") == 0) {
-                    return 1;
+                if (strcmp(senha, "2407") == 0) { //Verifica se a senha digitada esta correta
+                    return 1; //Retorna 1 indicando que o compartimento foi aberto
                 }
 
-                printf("\nSenha incorreta! Tente novamente: ");
-                pos = 0;
-                senha[0] = '\0';
+                printf("\nSenha incorreta! Tente novamente: "); 
+                pos = 0; //Reinicia a posicao para permitir digitar uma nova senha
+                senha[0] = '\0'; //Limpa o conteudo anterior da string
             }
-            else if (tecla == '\b' && pos > 0) {
-                pos--;
-                senha[pos] = '\0';
-                printf("\b \b");
+            else if (tecla == '\b' && pos > 0) { //Verifica se o jogador pressionou BACKSPACE e se existe algum digito para apagar
+                pos--; 
+                senha[pos] = '\0'; //Remove o ultimo digito digitado
+                printf("\b \b"); //Apaga o digito da tela
             }
-            else if (tecla >= '0' && tecla <= '9' && pos < 9) {
-                senha[pos] = tecla;
-                pos++;
-                printf("%c", tecla);
+            else if (tecla >= '0' && tecla <= '9' && pos < 9) { // Verifica se a tecla e um numero e se ainda existe espaco na string
+                senha[pos] = tecla; //Armazena o numero digitado na posicao atual
+                pos++; 
+                printf("%c", tecla); //Exibe o numero digitado na tela
             }
         }
 
-        int novoTempo = segundos - (int)difftime(time(NULL), inicio);
+        int novoTempo = segundos - (int)difftime(time(NULL), inicio); //Calcula quantos segundos ainda restam
 
-        if (novoTempo != tempoRestante) {
-            tempoRestante = novoTempo;
+        if (novoTempo != tempoRestante) { //Verifica se o tempo restante mudou
+            tempoRestante = novoTempo; //Atualiza o tempo restante
             printf("\nTempo restante: %d segundos\n", tempoRestante);
             printf("Senha: %s", senha);
         }
     }
 
-    return 0;
+    return 0; //Retorna 0 indicando que o tempo acabou e o compartimento nao foi aberto
 }
 
 void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]) {
@@ -1325,7 +1345,7 @@ void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct
     }
 }
  
-void limparBuffer() {
+void limparBuffer() { //Ela limpa o que ficou “sobrando” depois que o jogador digita algo, evitando que essas sobras atrapalhem o próximo comando do jogo.
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
