@@ -120,7 +120,7 @@ int salvarJogo(char *caminho, struct Player jogador){
     return 1;
 }
 
-int carregarJogo(char *caminho, struct Player *jogador){
+int carregarJogo(char *caminho, struct Player *jogador, struct Enigma enigmas[]){
 
     FILE *arquivo = fopen(caminho, "r");
 
@@ -212,12 +212,12 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
         if (carregarJogo("save.txt", jogador)) {
 
             int m;
-            for (m = 0; m < 3; m++) {
+            for (m = 0; m < 4; m++) {
                 itens[m].coletado = false;
             }
             for (m = 0; m < jogador->qtd_itens && m < 10; m++) {
                 int idItem = jogador->inventario[m];
-                if (idItem >= 0 && idItem < 3) {
+                if (idItem >= 0 && idItem < 4) {
                     itens[idItem].coletado = true;
                 }
             }
@@ -284,6 +284,7 @@ void Dica(struct Player jogador) {
         printf("VER DUTO, VER ESPELHO, VER PIA, IR CORREDOR");
     }
     else if (jogador.localAtual == 6) { //Quarto
+    printf("VER CAMA, VER CRIADO, LER DIARIO, VER CALENDARIO, ABRIR ARMARIO, IR CORREDOR");
     }
     else if (jogador.localAtual == 7) { //Laboratorio
     }
@@ -694,7 +695,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     }
 }
 
-void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
+void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]){
 
     char comando[100];
 
@@ -719,9 +720,18 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
         }
 
         else if(strcmp(comando, "IR QUARTO") == 0){
-            printf("\nVoce caminha ate o fim do corredor.\n");
-            printf("Voce tenta abrir a porta.\n");
-            printf("LOCAL NAO DESBLOQUEADO.\n");
+
+            if(enigmas[0].resolvido == true){
+
+                printf("\nVoce abre a porta do quarto de Augusto.\n");
+
+                jogador->localAtual = 6;
+                mostrarAmbiente(jogador->localAtual, ambientes);
+            }
+            else{
+                printf("\nA porta esta trancada.\n");
+                printf("Parece que existe um mecanismo de seguranca.\n");
+            }
         }
 
         else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
@@ -917,6 +927,8 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
                     printf("\nDentro do cofre voce encontra:\n");
                     printf("- Um cartao de acesso ao laboratorio.\n");//ITEM
                     itens[3].coletado = true;
+                    jogador->inventario[jogador->qtd_itens] = itens[3].id;
+                    jogador->qtd_itens++;
                     printf("- Relatorios sobre o Composto M-13.\n");
                     relatoriocomposto = 1;
                     printf("- Documentos sobre o sistema de contencao.\n");
@@ -1109,15 +1121,310 @@ void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct It
     }
 }
 
-void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
+int resolverSenhaQuarto(int segundos) {
+
+    time_t inicio = time(NULL);
+
+    int tempoRestante = segundos;
+    int pos = 0;
+    int tecla;
+    char senha[10] = "";
+
+    printf("\nSENSOR ATIVADO!\n");
+    printf("VOCE TEM 180 SEGUNDOS PARA ABRIR O COMPARTIMENTO!\n");
+    printf("\nDigite a senha: ");
+
+    while (difftime(time(NULL), inicio) < segundos) {
+
+        if (_kbhit()) {
+
+            tecla = getch();
+
+            if (tecla == '\r') {
+
+                senha[pos] = '\0';
+
+                if (strcmp(senha, "2407") == 0) {
+                    return 1;
+                }
+
+                printf("\nSenha incorreta! Tente novamente: ");
+
+                pos = 0;
+                senha[0] = '\0';
+            }
+
+            else if (tecla == '\b' && pos > 0) {
+
+                pos--;
+                senha[pos] = '\0';
+
+                printf("\b \b");
+            }
+
+            else if (tecla >= '0' && tecla <= '9' && pos < 9) {
+
+                senha[pos] = tecla;
+                pos++;
+
+                printf("%c", tecla);
+            }
+        }
+
+        int novoTempo = segundos - (int)difftime(time(NULL), inicio);
+
+        if (novoTempo != tempoRestante) {
+
+            tempoRestante = novoTempo;
+
+            printf("\nTempo restante: %d segundos\n", tempoRestante);
+            printf("Senha: %s", senha);
+        }
+    }
+
+    return 0;
+}
+
+void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]) {
+
     char comando[100];
+
+    int cama = 0;
+    int criado = 0;
+    int diario = 0;
+    int calendario = 0;
+    int passagem = 0;
+    int cela = 0;
+
     while (jogador->localAtual == 6 && jogador->vida > 0) {
+
         printf("\nOK, ");
+
         RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
-        int i;
-        scanf("%d", &i);
+
+        // EXAMINAR A CAMA
+        if (strcmp(comando, "VER CAMA") == 0) {
+
+            if (cama == 0) {
+
+                printf("\nVoce se aproxima da cama de Augusto.\n");
+                printf("Os lencois estao completamente sujos.\n");
+                printf("Existem marcas profundas de arranhoes na madeira.\n");
+                printf("Parece que alguem tentou arrastar a cama.\n");
+
+                cama = 1;
+            }
+
+            else {
+                printf("\nVoce ja examinou a cama.\n");
+            }
+        }
+
+        // EXAMINAR O CRIADO-MUDO
+        else if (strcmp(comando, "VER CRIADO") == 0) {
+
+            if (criado == 0) {
+
+                printf("\nVoce abre a gaveta do criado-mudo.\n");
+                printf("Dentro dela encontra um diario antigo.\n");
+                printf("A capa possui as iniciais A.M.\n");
+
+                criado = 1;
+            }
+
+            else {
+                printf("\nA gaveta ja foi examinada.\n");
+            }
+        }
+
+        // LER O DIARIO
+        else if (strcmp(comando, "LER DIARIO") == 0) {
+
+            if (criado == 1 && diario == 0) {
+
+                puts("\n========== DIARIO DE AUGUSTO ==========\n"
+                     "\n23 de julho de 2024."
+                     "\nO rapaz chamado Jailson descobriu a instalacao."
+                     "\nNao posso permitir que ele deixe a propriedade."
+                     "\nPreciso mante-lo isolado ate encontrar uma cura."
+                     "\n\nO mecanismo do armario continua protegido."
+                     "\nRegistrei a data do isolamento para nao esquecer."
+                     "\nJULHO DE 2024. Nunca devo esquecer essa data."
+                     "\n\nMinha familia ainda pode ser salva."
+                     "\nNao permitirei que ninguem atrapalhe isso.");
+
+                diario = 1;
+            }
+
+            else if (diario == 1) {
+                printf("\nVoce ja leu o diario.\n");
+            }
+
+            else {
+                printf("\nPrimeiro procure algo no criado-mudo.\n");
+            }
+        }
+
+        // EXAMINAR O CALENDARIO
+        else if (strcmp(comando, "VER CALENDARIO") == 0) {
+
+            if (calendario == 0) {
+
+                printf("\nVoce observa um calendario pendurado na parede.\n");
+                printf("O calendario esta aberto em JULHO DE 2024.\n");
+                printf("O dia 23 esta circulado com uma caneta vermelha.\n");
+
+                calendario = 1;
+            }
+
+            else {
+                printf("\nVoce ja examinou o calendario.\n");
+            }
+        }
+
+        // ABRIR O ARMARIO
+        else if (strcmp(comando, "ABRIR ARMARIO") == 0 || strcmp(comando, "VER ARMARIO") == 0) {
+
+            if (enigmas[1].resolvido == true) {
+
+                printf("\nO compartimento ja foi aberto.\n");
+            }
+
+            else if (diario == 0 || calendario == 0) {
+
+                printf("\nO armario possui um mecanismo numerico.\n");
+                printf("Voce precisa investigar o quarto para descobrir a senha.\n");
+            }
+
+            else {
+
+                printf("\nVoce encontra um pequeno teclado numerico.\n");
+                printf("O mecanismo parece estar conectado a um sensor.\n");
+
+                if (resolverSenhaQuarto(180) == 1) {
+
+                    printf("\nSENHA CORRETA!\n");
+                    printf("O mecanismo foi desbloqueado.\n");
+
+                    enigmas[1].resolvido = true;
+
+                    printf("\nCLAC!\n");
+                    printf("Uma parte do armario se desloca.\n");
+                    printf("Uma parede falsa se abre lentamente.\n");
+
+                    printf("\nVoce encontrou uma passagem secreta!\n");
+
+                    passagem = 1;
+                }
+
+                else {
+
+                    printf("\nO TEMPO ACABOU!\n");
+                    printf("Os passos de Augusto se aproximam.\n");
+                    printf("A porta do quarto se abre violentamente.\n");
+
+                    printf("\nAugusto: Eu avisei que ninguem deveria entrar aqui!\n");
+                    printf("\nGAME OVER!\n");
+
+                    jogador->vida = 0;
+                }
+            }
+        }
+
+        // ENTRAR NA PASSAGEM SECRETA
+        else if (strcmp(comando, "IR PASSAGEM") == 0) {
+
+            if (passagem == 1 || enigmas[1].resolvido == true) {
+
+            printf("\nVoce atravessa a passagem estreita.\n");
+            printf("O ar e umido e o cheiro de mofo e intenso.\n");
+            printf("Ao fundo, voce escuta alguem se movimentando.\n");
+
+            printf("\nUma cela aparece diante de voce.\n");
+
+            cela = 1;
+
+            // ABRIR A CELA DE JAILSON
+            if (itens[1].coletado == false) {
+
+                printf("\nA cela esta trancada.\n");
+                printf("Voce precisa encontrar uma chave adequada.\n");
+            }
+
+            else if (itens[1].utilizado == false) {
+
+                printf("\nVoce utiliza a chave enferrujada na fechadura.\n");
+                printf("A fechadura gira com dificuldade...\n");
+
+                itens[1].utilizado = true;
+
+                printf("\nA porta finalmente se abre!\n");
+
+                puts("\nJailson: Robson...? E voce mesmo?"
+                    "\n\nRobson: JAILSON! Meu Deus... voce ta vivo!"
+                    "\n\nJailson: Voce nao devia ter vindo."
+                    "\n\nRobson: Eu recebi sua carta. Vim te tirar daqui."
+                    "\n\nJailson: Entao precisamos ir ate o laboratorio."
+                    "\nA saida principal nao abre mais."
+                    "\n\nRobson: O que fizeram com voce?"
+                    "\n\nJailson: Depois eu explico. Mas escuta..."
+                    "\nO velho ainda esta aqui."
+                    "\nEle nao vai deixar a gente sair.");
+
+                printf("\nJailson entrega uma anotacao a Robson.\n");
+                printf("Nela existem informacoes sobre o sistema de emergencia.\n");
+
+                printf("\nJailson: Preciso ficar escondido aqui.\n");
+                printf("Desative o sistema de contencao no laboratorio.\n");
+
+                printf("\nJailson permanece na passagem secreta.\n");
+                printf("Voce segue em direcao ao laboratorio.\n");
+
+                // INICIA A NOVA FASE
+                jogador->localAtual = 7;
+                jogarLaboratorio(jogador, ambientes, itens, enigmas);
+
+            }
+
+            else {
+                printf("\nA cela ja foi aberta.\n");
+            }
+            }
+
+            else {
+                printf("\nVoce ainda nao encontrou nenhuma passagem.\n");
+            }
+            
+        }
+
+        // RETORNAR AO CORREDOR
+        else if (strcmp(comando, "IR CORREDOR") == 0) {
+
+            printf("\nVoce retorna ao corredor.\n");
+
+            jogador->localAtual = 3;
+
+            mostrarAmbiente(jogador->localAtual, ambientes);
+        }
+
+        // COMANDOS GERAIS
+        else if (strcmp(comando, "DICA") == 0 ||
+                 strcmp(comando, "VER") == 0 ||
+                 strcmp(comando, "OLHAR") == 0 ||
+                 strcmp(comando, "INVENTARIO") == 0 ||
+                 strcmp(comando, "SALVAR") == 0 ||
+                 strcmp(comando, "CARREGAR") == 0 ||
+                 strncmp(comando, "ENCONTRAR ", 10) == 0) {
+        }
+
+        else {
+            printf("\nComando invalido!\n");
+        }
+
+        ambientes[6].visitado = true;
     }
 }
+
 
 void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
     char comando[100];
@@ -1369,7 +1676,15 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     //QUARTO
     ambientes[6].id = 6;
     strcpy(ambientes[6].nome,"Quarto do Augusto");
-    strcpy(ambientes[6].descricao,"descrição");
+    strcpy(ambientes[6].descricao,
+    "\nVoce esta no quarto principal de Augusto Mendes.\n"
+    "O ambiente esta desorganizado e apresenta sinais de abandono.\n"
+    "Uma cama antiga ocupa o centro do quarto.\n"
+    "Ao lado dela existe um criado-mudo com uma gaveta.\n"
+    "Um calendario esta pendurado na parede.\n"
+    "Um grande armario ocupa o canto do ambiente.\n"
+    "Talvez seja interessante investigar os objetos e procurar pistas."
+    );
     strcpy(ambientes[6].arteASCII,"x");
     ambientes[6].saidas[0] = 3;
     ambientes[6].saidas[1] = 7;
@@ -1441,6 +1756,9 @@ int main() {
     enigmas[0].id = 0;
     enigmas[0].resolvido = false;
 
+    enigmas[1].id = 1;
+    enigmas[1].resolvido = false;
+
     int comecar = 0;
     do {
         printf("Digite 1 para comecar o jogo: ");
@@ -1468,7 +1786,7 @@ int main() {
         }
 
         else if (jogador.localAtual == 3) { //FASE 4
-            jogarCorredor(&jogador, ambientes, itens);
+            jogarCorredor(&jogador, ambientes, itens, enigmas);
         }
 
         else if (jogador.localAtual == 4) { //FASE 5
