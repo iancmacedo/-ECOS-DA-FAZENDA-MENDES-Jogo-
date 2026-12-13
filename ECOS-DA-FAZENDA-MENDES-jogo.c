@@ -42,7 +42,6 @@ struct Enigma {
     bool resolvido;
 };
 
-<<<<<<< HEAD
 void Ajuda(void);
 void Dica(struct Player jogador);
 void usarCura(struct Player *jogador, struct Item itens[]);
@@ -80,10 +79,6 @@ void Ajuda(void) {
     printf("  ABRIR COFRE / ARMARIO - Tenta abrir cofres ou compartimentos\n");
     printf("============================================================\n");
 }
-=======
-void Dica(struct Player jogador);
-void usarCura(struct Player *jogador, struct Item itens[]);
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
 int encontrarAmbiente(struct Ambiente *ambientes, int localAtual, int localAlvo, int *visitado){
     visitado[localAtual] = 1;
@@ -123,7 +118,6 @@ void mostrarInventario(struct Player *jogador, struct Item itens[]){
     }
 }
 
-<<<<<<< HEAD
 void mostrarSaidas(int localAtual, struct Ambiente ambientes[]) {
     int i;
     int encontrouSaida = 0;
@@ -159,19 +153,13 @@ void mostrarSaidas(int localAtual, struct Ambiente ambientes[]) {
     }
 }
 
-=======
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 void mostrarAmbiente(int localAtual, struct Ambiente ambientes[]) { 
     int i;
 
     for(i = 0; i < 8; i++){
         if (localAtual == ambientes[i].id) {
             printf("================%s===============\n\n %s %s", ambientes[i].nome, ambientes[i].arteASCII, ambientes[i].descricao);
-<<<<<<< HEAD
             mostrarSaidas(localAtual, ambientes);
-=======
-        /////////TO-DO função para indentificar as saídas ////////////////
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
     }
 } 
@@ -217,7 +205,6 @@ int carregarJogo(char *caminho, struct Player *jogador, struct Enigma enigmas[])
         return 0;
     }
 
-<<<<<<< HEAD
     if (jogador->qtd_itens < 0) {
         jogador->qtd_itens = 0;
     } else if (jogador->qtd_itens > 10) {
@@ -232,26 +219,16 @@ int carregarJogo(char *caminho, struct Player *jogador, struct Enigma enigmas[])
             fclose(arquivo);
             return 0;
         }
-=======
-    int i;
-
-    for (i = 0; i < jogador->qtd_itens; i++) {
-        fscanf(arquivo, "%d;", &jogador->inventario[i]);
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     }
 
     // Carrega o estado dos tres enigmas
     for(i = 0; i < 3; i++){
-<<<<<<< HEAD
         int resolvidoInt = 0;
         if (fscanf(arquivo, "%d;", &resolvidoInt) == 1) {
             enigmas[i].resolvido = (resolvidoInt != 0);
         } else {
             enigmas[i].resolvido = false;
         }
-=======
-        fscanf(arquivo, "%d;", &enigmas[i].resolvido);
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     }
 
     fclose(arquivo);
@@ -259,11 +236,7 @@ int carregarJogo(char *caminho, struct Player *jogador, struct Enigma enigmas[])
     return 1;
 }
 
-<<<<<<< HEAD
 void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Item itens[], struct Enigma enigmas[], char *comando, size_t tamanho) {
-=======
-void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Item itens[],char *comando, size_t tamanho) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
     if (!comando || tamanho == 0) return;
 
@@ -309,12 +282,9 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
     else if (strcmp(acao, "DICA") == 0) {
         Dica(*jogador);
     }
-<<<<<<< HEAD
     else if (strcmp(acao, "AJUDA") == 0) {
         Ajuda();
     }
-=======
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     else if (strcmp(acao, "USAR") == 0 && strcmp(objeto, "CURA") == 0) {
         usarCura(jogador, itens);
     }
@@ -327,19 +297,12 @@ void RealizarAcao(struct Player *jogador, struct Ambiente *Ambientes, struct Ite
         }
     }
     else if (strcmp(acao, "CARREGAR") == 0) {
-<<<<<<< HEAD
         if (carregarJogo("save.txt", jogador, enigmas)) {
-=======
-        if (carregarJogo("save.txt", jogador)) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
             int m;
             for (m = 0; m < 4; m++) {
                 itens[m].coletado = false;
-<<<<<<< HEAD
                 itens[m].utilizado = false;
-=======
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
             }
             for (m = 0; m < jogador->qtd_itens && m < 10; m++) {
                 int idItem = jogador->inventario[m];
@@ -448,7 +411,6 @@ void usarCura(struct Player *jogador, struct Item itens[]){
 
 }
 //COMANDOS PARA USAR - VER, IR, DICA, USAR
-<<<<<<< HEAD
 void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]) {
     char comando[100];
     int caiuGalho = 0;
@@ -456,16 +418,6 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     while (jogador->localAtual == 0 && jogador->vida > 0) {
         printf("\nOK, "); // Exibe a mensagem OK na tela
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens) {
-    char comando[100];
-    int caiuGalho = 0;
-    
-    printf("VER [ALVO], IR [ALVO], DICA, USAR [OBJETO]\n");
-    while (jogador->localAtual == 0 && jogador->vida > 0) {
-        printf("Comandos \nOK, "); // Exibe a mensagem OK na tela
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
  
         if (strcmp(comando, "IR CASA") == 0) {
             //imagem da porta
@@ -519,11 +471,7 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             }
         }
  
-<<<<<<< HEAD
         else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "AJUDA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
-=======
-        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
  
         else {
@@ -534,11 +482,7 @@ void jogarQuintal(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     }
 }
 
-<<<<<<< HEAD
 void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]){ 
-=======
-void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){ 
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     char comando[100];
     int tocar = 0;
     int examinar = 0;
@@ -546,11 +490,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
     while (jogador->localAtual == 1 && jogador->vida > 0){//voce pode examinar as manchas na parede
  
         printf("\nOK, "); // Exibe a mensagem OK na tela
-<<<<<<< HEAD
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
         if (strcmp(comando, "IR MESA") == 0) {
             //imagem da mesa
@@ -714,11 +654,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
 
-<<<<<<< HEAD
         else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "AJUDA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
-=======
-        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
  
         else {
@@ -730,11 +666,7 @@ void jogarSala(struct Player *jogador, struct Ambiente *ambientes, struct Item *
     }
 }
 
-<<<<<<< HEAD
 void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]){
-=======
-void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
     char comando[100];
     int geladeira = 0;
@@ -746,11 +678,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
     while (jogador->localAtual == 2 && jogador->vida > 0){
 
         printf("\nOK, ");
-<<<<<<< HEAD
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
         if(strcmp(comando, "IR GELADEIRA") == 0 || strcmp(comando, "VER GELADEIRA") == 0){
 
@@ -812,11 +740,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
                 armario = 1;
             }
             else{
-<<<<<<< HEAD
                 printf("\nO armario ja foi vasculhada.\n");
-=======
-                printf("\nO armario ja foi vasculhado.\n");
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
             }
         }
 
@@ -848,11 +772,7 @@ void jogarCozinha(struct Player *jogador, struct Ambiente *ambientes, struct Ite
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
 
-<<<<<<< HEAD
         else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "AJUDA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
-=======
-        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
 
         else{
@@ -870,11 +790,7 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
     while (jogador->localAtual == 3 && jogador->vida > 0){
 
         printf("\nOK, ");
-<<<<<<< HEAD
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
         if(strcmp(comando, "IR BIBLIOTECA") == 0){
             printf("\nVoce caminha em direcao a porta da biblioteca.\n");
@@ -906,11 +822,7 @@ void jogarCorredor(struct Player *jogador, struct Ambiente *ambientes, struct It
             }
         }
 
-<<<<<<< HEAD
         else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "AJUDA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
-=======
-        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "USAR CURA") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
  
         else {
@@ -1001,11 +913,7 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
 
         printf("\nOK, ");
 
-<<<<<<< HEAD
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
         if (strcmp(comando, "VER MESA") == 0) {
 
@@ -1184,11 +1092,7 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
 
-<<<<<<< HEAD
         else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "AJUDA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
-=======
-        else if (strcmp(comando, "DICA") == 0 || strcmp(comando, "VER") == 0 || strcmp(comando, "OLHAR") == 0 || strcmp(comando, "INVENTARIO") == 0 || strcmp(comando, "SALVAR") == 0 || strcmp(comando, "CARREGAR") == 0 || strncmp(comando, "ENCONTRAR ", 10) == 0) {
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
 
         else {
@@ -1199,11 +1103,7 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
     }
 }
 
-<<<<<<< HEAD
 void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]){
-=======
-void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     
     char comando[100];
     int duto = 0;
@@ -1213,11 +1113,7 @@ void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct It
     while (jogador->localAtual == 5 && jogador->vida > 0) {
 
         printf("\nOK, ");
-<<<<<<< HEAD
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
         // EXAMINAR O DUTO
         if(strcmp(comando, "VER DUTO") == 0 || strcmp(comando, "OLHAR DUTO") == 0){
@@ -1295,10 +1191,7 @@ void jogarBanheiro(struct Player *jogador, struct Ambiente *ambientes, struct It
         // COMANDOS GERAIS
         else if (
             strcmp(comando, "DICA") == 0 ||
-<<<<<<< HEAD
             strcmp(comando, "AJUDA") == 0 ||
-=======
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
             strcmp(comando, "VER") == 0 ||
             strcmp(comando, "OLHAR") == 0 ||
             strcmp(comando, "USAR CURA") == 0 ||
@@ -1396,11 +1289,7 @@ void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item
 
         printf("\nOK, ");
 
-<<<<<<< HEAD
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
         // EXAMINAR A CAMA
         if (strcmp(comando, "VER CAMA") == 0) {
@@ -1609,10 +1498,7 @@ void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item
 
         // COMANDOS GERAIS
         else if (strcmp(comando, "DICA") == 0 ||
-<<<<<<< HEAD
                  strcmp(comando, "AJUDA") == 0 ||
-=======
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
                  strcmp(comando, "VER") == 0 ||
                  strcmp(comando, "OLHAR") == 0 ||
                  strcmp(comando, "INVENTARIO") == 0 ||
@@ -1629,20 +1515,11 @@ void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item
     }
 }
 
-<<<<<<< HEAD
 void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]){
     char comando[100];
     while (jogador->localAtual == 7 && jogador->vida > 0) {
         printf("\nOK, ");
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
-=======
-
-void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens){
-    char comando[100];
-    while (jogador->localAtual == 7 && jogador->vida > 0) {
-        printf("\nOK, ");
-        RealizarAcao(jogador, ambientes, itens, comando, sizeof(comando));
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         int i;
         scanf("%d", &i);
     }
@@ -1669,10 +1546,7 @@ void mostrarTitulo() {
          "\n\n"
          "Se ficar em duvida digite 'DICA'\n"
          "Se quiser olhar em volta digite 'OLHAR'\n"
-<<<<<<< HEAD
          "Se quiser um guia dos comandos digite 'AJUDA'"
-=======
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         );
 }
  
@@ -1734,12 +1608,8 @@ void MostrarPrologo() {
         "\n"
         "Pressione ENTER para continuar...");
     getchar();
-<<<<<<< HEAD
 
     Ajuda();
-=======
- 
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 }
 
 void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
@@ -1759,11 +1629,7 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
            "                                /**\\\\\n"
            "               /\\             /****\\\\\n"
            "              /  \\           /******\\\\\n"
-<<<<<<< HEAD
            "         ____/____\\____     /********\\\\\n"
-=======
-           "         ____/____\\\\____     /********\\\\\n"
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
            "         |  []    []  |          ||\n"
            "   _     |     __     |          ||\n"
            "  |_|    |____|__|____|          ||\n"
@@ -1816,7 +1682,6 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
         "Um armario permanece parcialmente aberto.\n"
         "Um fogao antigo esta encostado na parede.\n"
     );
-<<<<<<< HEAD
     strcpy(ambientes[2].arteASCII,
     "|    _______[GELADEIRA] _   [PIA]     [ARMARIO]              |\n"
     "|   |       | |        |\\\\          _______                |\n"
@@ -1826,9 +1691,6 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     "    |_______|/                       |    |  |  |         |  |\n"
     
     );
-=======
-    strcpy(ambientes[2].arteASCII,"x");
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     ambientes[2].saidas[0] = 1;//SALA
     ambientes[2].saidas[1] = -1;
     ambientes[2].saidas[2] = -1;
@@ -1872,7 +1734,6 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     "Alguns livros parecem estar fora do lugar, principalmente em uma das estantes.\n"
     "Talvez seja interessante examinar a mesa, os documentos e as estantes.\n"
     "Pode haver algo importante escondido neste lugar.");
-<<<<<<< HEAD
     strcpy(ambientes[4].arteASCII,
         " ____________    ___________   ____________         \n"
         "|_____|______|  |___________| |____________|       \n"
@@ -1883,9 +1744,6 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
         "|_____|______|  |___________| |____________|       \n"
        
 );
-=======
-    strcpy(ambientes[4].arteASCII,"x");
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
     ambientes[4].saidas[0] = 3;
     ambientes[4].saidas[1] = -1;
     ambientes[4].saidas[2] = -1;
@@ -1908,11 +1766,7 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     strcpy(ambientes[5].arteASCII,
         "       ______________________\n"
         "      |       ______         |\n"
-<<<<<<< HEAD
         "      |      |      |    ____|\n"
-=======
-        "      |      |      |   ____  |\n"
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         "      |      |ESPELHO|  |    | |\n"
         "      |      |______|  |DUTO| |\n"
         "      |         O       |____| |\n"
@@ -1969,14 +1823,6 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     mostrarAmbiente(jogador->localAtual, ambientes);
 
 }
-<<<<<<< HEAD
-=======
-  
-//bool resolverEnigma(Enigma &enigma,const std::string &resposta);
-  
-//Comandos mínimos:  OLHAR PEGAR TOCHA USAR CHAVE  EXAMINAR  MAPA     AJUDA SAIR
-//O programa deverá interpretar strings, validar comandos e tratar operações inválidas.
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
 int main() {
 
@@ -2026,15 +1872,10 @@ int main() {
 
     mostrarTitulo();
     iniciarJogo(&jogador, ambientes); 
-<<<<<<< HEAD
-=======
-    //RealizarAcao(jogador,ambientes);
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
 
     while (jogador.vida > 0) {
 
         if (jogador.localAtual == 0) { //FASE 1
-<<<<<<< HEAD
             jogarQuintal(&jogador, ambientes, itens, enigmas);
         }
 
@@ -2044,17 +1885,6 @@ int main() {
 
         else if (jogador.localAtual == 2) { //FASE 3
             jogarCozinha(&jogador, ambientes, itens, enigmas);
-=======
-            jogarQuintal(&jogador, ambientes, itens);
-        }
-
-        else if (jogador.localAtual == 1) { //FASE 2
-            jogarSala(&jogador, ambientes, itens);
-        }
-
-        else if (jogador.localAtual == 2) { //FASE 3
-            jogarCozinha(&jogador, ambientes, itens);
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
 
         else if (jogador.localAtual == 3) { //FASE 4
@@ -2066,11 +1896,7 @@ int main() {
         }
 
         else if (jogador.localAtual == 5) { //FASE 6
-<<<<<<< HEAD
             jogarBanheiro(&jogador, ambientes, itens, enigmas);
-=======
-            jogarBanheiro(&jogador, ambientes, itens);
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
         }
 
         else if (jogador.localAtual == 6) { //FASE 7
@@ -2084,8 +1910,4 @@ int main() {
     }
 
     return 0;
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> aaef2d901e98a61817c8d2a71a3e1410b7b18b4a
