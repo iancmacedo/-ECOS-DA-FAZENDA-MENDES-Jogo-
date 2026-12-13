@@ -373,8 +373,8 @@ void Dica(struct Player jogador) {
     else if (jogador.localAtual == 6) { //Quarto
         printf("VER CAMA, VER CRIADO, LER DIARIO, VER CALENDARIO, ABRIR ARMARIO, IR CORREDOR");
     }
-    else if (jogador.localAtual == 7) { //Laboratorio
-        printf("EXPLORAR LABORATORIO");
+    else if (jogador.localAtual == 7) {
+        printf("VER BANCADA, VER RECIPIENTES, LER REGISTROS, VER MONITOR, VER TERMINAL, USAR CARTAO, ATIVAR EMERGENCIA");
     }
 }
  
@@ -1111,7 +1111,7 @@ int resolverSenhaQuarto(int segundos) {
             if (tecla == '\r') { //Verifica se o jogador pressionou ENTER
                 senha[pos] = '\0'; //Finaliza a string, indicando onde a senha termina
 
-                if (strcmp(senha, "2407") == 0) { //Verifica se a senha digitada esta correta
+                if (strcmp(senha, "2307") == 0) { //Verifica se a senha digitada esta correta
                     return 1; //Retorna 1 indicando que o compartimento foi aberto
                 }
 
@@ -1316,17 +1316,303 @@ void jogarQuarto(struct Player *jogador, struct Ambiente *ambientes, struct Item
     }
 }
 
-void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]){
+int resolverSenhaLaboratorio(int segundos) {
+
+    time_t inicio = time(NULL);
+    int tempoRestante = segundos;
+    int pos = 0;
+    int tecla;
+    char senha[10] = "";
+
+    printf("\n====================================\n");
+    printf("       PROTOCOLO DE CONTENCAO       \n");
+    printf("====================================\n");
+
+    printf("\nSENSOR PRINCIPAL ATIVADO!\n");
+    printf("VOCE TEM 180 SEGUNDOS!\n");
+    printf("\nDigite a sequencia de emergencia: ");
+
+    while (difftime(time(NULL), inicio) < segundos) {
+
+        if (_kbhit()) {
+
+            tecla = getch();
+
+            if (tecla == '\r') {
+
+                senha[pos] = '\0';
+
+                if (strcmp(senha, "230713") == 0) {
+                    return 1;
+                }
+
+                printf("\nSequencia incorreta! Tente novamente: ");
+
+                pos = 0;
+                senha[0] = '\0';
+            }
+
+            else if (tecla == '\b' && pos > 0) {
+
+                pos--;
+                senha[pos] = '\0';
+
+                printf("\b \b");
+            }
+
+            else if (tecla >= '0' && tecla <= '9' && pos < 9) {
+
+                senha[pos] = tecla;
+                pos++;
+
+                printf("%c", tecla);
+            }
+        }
+
+        int novoTempo = segundos - (int)difftime(time(NULL), inicio);
+
+        if (novoTempo != tempoRestante) {
+
+            tempoRestante = novoTempo;
+
+            printf("\nTempo restante: %d segundos\n", tempoRestante);
+            printf("Sequencia: %s", senha);
+        }
+    }
+
+    return 0;
+}
+
+void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct Item *itens, struct Enigma enigmas[]) {
+
     char comando[100];
+
+    int bancada = 0;
+    int recipientes = 0;
+    int registros = 0;
+    int monitor = 0;
+    int terminal = 0;
+    int cartaoInserido = 0;
+
     while (jogador->localAtual == 7 && jogador->vida > 0) {
+
         printf("\nOK, ");
         RealizarAcao(jogador, ambientes, itens, enigmas, comando, sizeof(comando));
 
-        if (strcmp(comando, "IR QUARTO") == 0) {
-            printf("\nVoce retorna ao quarto de Augusto.\n");
+        // EXAMINAR BANCADA
+        if (strcmp(comando, "VER BANCADA") == 0) {
+
+            if (bancada == 0) {
+                printf("\nVoce se aproxima de uma bancada metalica.\n");
+                printf("Existem instrumentos cirurgicos espalhados sobre ela.\n");
+                printf("Alguns estao manchados por uma substancia escura.\n");
+                printf("Voce percebe que os experimentos eram realizados aqui.\n");
+
+                bancada = 1;
+            }
+            else {
+                printf("\nVoce ja examinou a bancada.\n");
+            }
+        }
+
+        // EXAMINAR RECIPIENTES
+        else if (strcmp(comando, "VER RECIPIENTES") == 0) {
+
+            if (recipientes == 0) {
+                printf("\nVoce observa diversos recipientes de vidro.\n");
+                printf("Alguns estao quebrados e outros ainda possuem um liquido escuro.\n");
+                printf("Dentro de um deles existem estruturas semelhantes a fungos.\n");
+                printf("\nUma etiqueta chama sua atencao: COMPOSTO M-13.\n");
+
+                recipientes = 1;
+            }
+            else {
+                printf("\nVoce ja examinou os recipientes.\n");
+            }
+        }
+
+        // EXAMINAR REGISTROS
+        else if (strcmp(comando, "LER REGISTROS") == 0) {
+
+            if (registros == 0) {
+
+                printf("\n========== REGISTROS DO LABORATORIO ==========\n");
+
+                puts("\nPROJETO M-13:"
+                    "\nO composto foi desenvolvido para acelerar a regeneracao celular."
+                    "\nOs primeiros resultados foram considerados promissores."
+                    "\nEntretanto, os individuos expostos apresentaram alteracoes"
+                    "\nneurologicas e comportamentais."
+                    "\n\nREGISTRO DE SEGURANCA:"
+                    "\nO sistema de contencao deve permanecer ativado."
+                    "\nA desativacao exige um cartao de acesso e uma senha."
+                    "\n\nULTIMA ANOTACAO:"
+                    "\nA senha de emergencia utiliza os numeros relacionados"
+                    "\nao inicio do Projeto M-13."
+                    "\n\nO registro esta assinado por Augusto Mendes."
+                    "\n A sequência de emergência é formada pela data de registro do compartimento de Augusto, seguida pela identificação do composto experimental.");
+
+                registros = 1;
+            }
+            else {
+                printf("\nVoce ja leu os registros.\n");
+            }
+        }
+
+        // EXAMINAR MONITOR
+        else if (strcmp(comando, "VER MONITOR") == 0) {
+
+            if (monitor == 0) {
+                printf("\nVoce observa um monitor ligado.\n");
+                printf("Na tela aparecem informacoes sobre a Fazenda Mendes.\n");
+                printf("\nSTATUS DA INSTALACAO: CRITICO\n");
+                printf("COMPOSTO M-13: ATIVO\n");
+                printf("SISTEMA DE CONTENCAO: ATIVADO\n");
+                printf("ACESSO AO TERMINAL: BLOQUEADO\n");
+                printf("\nUma mensagem aparece na tela:\n");
+                printf("\"A desativacao deve ser realizada manualmente.\"\n");
+
+                monitor = 1;
+            }
+            else {
+                printf("\nO monitor continua exibindo o mesmo aviso.\n");
+            }
+        }
+
+        // EXAMINAR TERMINAL
+        else if (strcmp(comando, "VER TERMINAL") == 0) {
+
+            if (terminal == 0) {
+                printf("\nVoce encontra um terminal de seguranca.\n");
+                printf("Ele controla o sistema de contencao do laboratorio.\n");
+                printf("Existe um leitor de cartoes e um teclado numerico.\n");
+                printf("\nUma mensagem aparece:\n");
+                printf("\"ACESSO RESTRITO - IDENTIFICACAO NECESSARIA.\"\n");
+
+                terminal = 1;
+            }
+            else {
+                printf("\nO terminal continua aguardando acesso.\n");
+            }
+        }
+
+        // UTILIZAR CARTAO DE ACESSO
+        else if (strcmp(comando, "USAR CARTAO") == 0) {
+
+            if (terminal == 0) {
+                printf("\nPrimeiro examine o terminal.\n");
+            }
+            else if (itens[3].coletado == false) {
+                printf("\nVoce nao possui o cartao de acesso.\n");
+            }
+            else if (cartaoInserido == 1) {
+                printf("\nO cartao ja foi utilizado no terminal.\n");
+            }
+            else {
+                printf("\nVoce aproxima o cartao do leitor.\n");
+                printf("O terminal emite um sinal sonoro.\n");
+                printf("\nACESSO AUTORIZADO!\n");
+                printf("Aguardando senha de emergencia...\n");
+
+                cartaoInserido = 1;
+                itens[3].utilizado = true;
+            }
+        }
+
+        // ATIVAR SISTEMA DE EMERGENCIA
+        else if (strcmp(comando, "ATIVAR EMERGENCIA") == 0) {
+
+            int todosVisitados = 1;
+            int i;
+
+            for (i = 0; i < 7; i++) {
+                if (ambientes[i].visitado == false) {
+                    todosVisitados = 0;
+                }
+            }
+
+            if (terminal == 0 || monitor == 0 || registros == 0 || bancada == 0 || recipientes == 0) {
+                printf("\nVoce ainda precisa investigar o laboratorio.\n");
+            }
+            else if (enigmas[0].resolvido == false || enigmas[1].resolvido == false) {
+                printf("\nO sistema ainda nao reconhece todas as etapas anteriores.\n");
+            }
+            else if (todosVisitados == 0) {
+                printf("\nO sistema indica que existem areas da propriedade ainda nao investigadas.\n");
+            }
+            else if (cartaoInserido == 0) {
+                printf("\nO terminal exige um cartao de acesso.\n");
+            }
+            else {
+                printf("\nVoce inicia o procedimento de emergencia.\n");
+                printf("O terminal solicita a senha de desativacao.\n");
+
+                if (resolverSenhaLaboratorio(180) == 1) {
+
+                    printf("\nSENHA CORRETA!\n");
+                    printf("ACESSO CONFIRMADO!\n");
+
+                    printf("\nO sistema de contencao esta sendo desativado...\n");
+                    printf("As luzes vermelhas comecam a piscar.\n");
+                    printf("O liquido dos recipientes para de circular.\n");
+                    printf("\nSISTEMA DE CONTENCAO DESATIVADO!\n");
+
+                    enigmas[2].resolvido = true;
+
+                    printf("\nVoce retorna a passagem secreta.\n");
+                    printf("E ve Jailson.\n");
+
+                    puts("\nJailson: Voce conseguiu..."
+                        "\n\nRobson: O sistema foi desativado. Precisamos sair daqui!"
+                        "\n\nJailson: Augusto nao vai deixar isso acontecer."
+                        "\n\nRobson: Entao vamos acabar com isso agora."
+
+                        "\nRobson e Jailson atravessam a passagem secreta e seguem em direcao a sala principal."
+
+                        "\n\nRobson: Jailson! Conseguimos!"
+                        "\n\nJailson: Eu sabia que voce conseguiria..."
+
+                        "\n\nOs dois seguem em direcao aos antigos galpoes."
+                        "\nFinalmente conseguem atravessar o portao da fazenda."
+
+                        "\n\nDepois de dois anos, Jailson esta livre."
+                        "\nRobson carrega documentos que comprovam os experimentos."
+
+                        "\n\nEntretanto, um ultimo alarme ecoa ao longe."
+                        "\nRobson olha para tras."
+
+                        "\nNa janela da casa principal, uma silhueta observa os dois."
+
+                        "\n\nAUGUSTO AINDA ESTA VIVO."
+
+                        "\n\n===================================="
+                        "\n VOCE ESCAPOU DA FAZENDA MENDES!"
+                        "\n===================================="
+                    );
+
+                    jogador->localAtual = 8;
+                }
+                else {
+                    printf("\nO TEMPO ACABOU!\n");
+                    printf("Um alarme dispara por todo o laboratorio.\n");
+                    printf("Voce escuta passos se aproximando.\n");
+                    printf("\nAugusto: VOCE NAO DEVERIA TER DESCOBERTO ISSO!\n");
+                    printf("\nGAME OVER!\n");
+
+                    jogador->vida = 0;
+                }
+            }
+        }
+
+        // VOLTAR AO QUARTO
+        else if (strcmp(comando, "IR QUARTO") == 0) {
+
+            printf("\nVoce retorna pela passagem secreta.\n");
             jogador->localAtual = 6;
             mostrarAmbiente(jogador->localAtual, ambientes);
         }
+
+        // COMANDOS GERAIS
         else if (strcmp(comando, "DICA") == 0 ||
                  strcmp(comando, "AJUDA") == 0 ||
                  strcmp(comando, "VER") == 0 ||
@@ -1337,6 +1623,7 @@ void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct
                  strcmp(comando, "CARREGAR") == 0 ||
                  strncmp(comando, "ENCONTRAR ", 10) == 0) {
         }
+
         else {
             printf("\nComando invalido!\n");
         }
@@ -1344,6 +1631,7 @@ void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct
         ambientes[7].visitado = true;
     }
 }
+
  
 void limparBuffer() { //Ela limpa o que ficou “sobrando” depois que o jogador digita algo, evitando que essas sobras atrapalhem o próximo comando do jogo.
     int c;
@@ -1610,7 +1898,30 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
     "Um grande armario ocupa o canto do ambiente.\n"
     "Talvez seja interessante investigar os objetos e procurar pistas."
     );
-    strcpy(ambientes[6].arteASCII,"x");
+    strcpy(ambientes[6].arteASCII,
+    "\n"
+    "  +--------------------------------------------------+\n"
+    "  |                                                  |\n"
+    "  |       _____________       __________             |\n"
+    "  |      |             |     | JUL 2024 |            |\n"
+    "  |      | CALENDARIO  |     | 23  (X)  |            |\n"
+    "  |      |_____________|     |__________|            |\n"
+    "  |                                                  |\n"
+    "  |       .  .  .                                    |\n"
+    "  |      .  MANCHAS ESCURAS NA PAREDE                 |\n"
+    "  |       .  .  .                                    |\n"
+    "  |                                                  |\n"
+    "  |    ______________________       _________       |\n"
+    "  |   |                      |     |         |      |\n"
+    "  |   |      CAMA            |     | CRIADO  |      |\n"
+    "  |   |                      |     |  MUDO   |      |\n"
+    "  |   |______________________|     |_________|      |\n"
+    "  |                                                  |\n"
+    "  |                         _____________            |\n"
+    "  |                        |             |           |\n"
+    "  |                        |    PORTA    |           |\n"
+    "  |                        |_____________|           |\n"
+    "  +--------------------------------------------------+\n");
     ambientes[6].saidas[0] = 3;
     ambientes[6].saidas[1] = 7;
     ambientes[6].saidas[2] = -1;
@@ -1620,9 +1931,34 @@ void iniciarJogo(struct Player *jogador, struct Ambiente ambientes[]) {
 
     //LABORATÓRIO
     ambientes[7].id = 7;
-    strcpy(ambientes[7].nome,"Laboratorio");
-    strcpy(ambientes[7].descricao,"descrição");
-    strcpy(ambientes[7].arteASCII,"x");
+    strcpy(ambientes[7].nome, "Laboratorio");
+    strcpy(ambientes[7].descricao,
+        "\nVoce esta no laboratorio subterraneo da Fazenda Mendes.\n"
+        "O ambiente e amplo, frio e completamente abandonado.\n"
+        "Equipamentos medicos estao espalhados pelas bancadas.\n"
+        "Alguns recipientes quebrados contem uma substancia escura.\n"
+        "As paredes apresentam grandes estruturas semelhantes a fungos.\n"
+        "No fundo do laboratorio existe um terminal de emergencia.\n"
+        "Um monitor exibe informacoes sobre o Composto M-13.\n"
+        "Talvez seja interessante investigar os documentos e equipamentos."
+    );
+
+    strcpy(ambientes[7].arteASCII,
+        " ______________________________________________\n"
+        "|                                              |\n"
+        "|  [FRASCOS]        [BANCADA]       [MONITOR]  |\n"
+        "|   __  __          __________      ________   |\n"
+        "|  |  ||  |        |          |    |        |  |\n"
+        "|  |__||__|        |__________|    |  M-13  |  |\n"
+        "|                                              |\n"
+        "|       __________________________             |\n"
+        "|      |                          |            |\n"
+        "|      |    TERMINAL DE           |            |\n"
+        "|      |    EMERGENCIA            |            |\n"
+        "|      |__________________________|            |\n"
+        "|______________________________________________|\n"
+    );
+
     ambientes[7].saidas[0] = 6;
     ambientes[7].saidas[1] = -1;
     ambientes[7].saidas[2] = -1;
@@ -1691,7 +2027,7 @@ int main() {
     mostrarTitulo();
     iniciarJogo(&jogador, ambientes); 
 
-    while (jogador.vida > 0) {
+    while (jogador.vida > 0 && jogador.localAtual != 8) {
         if (jogador.localAtual == 0) {
             jogarQuintal(&jogador, ambientes, itens, enigmas);
         }
