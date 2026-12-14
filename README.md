@@ -1,26 +1,26 @@
 <h1>ECOS DA FAZENDA MENDES<h1>
 
-### Esse é o trabalho de N2 para materia de Tecnicas de Programação 
+# Esse é o trabalho de N2 para materia de Tecnicas de Programação 
 
 # Linguagem e compilador
 liguagem C pura
 verção do gcc 4.9.2
 
-# Para jogar encontre a localização da pasta do jogo com:
+### Para jogar encontre a localização da pasta do jogo com:
 
 ## No Windows
 
  Get-ChildItem -Path "$env:USERPROFILE" -Filter "ECOS-DA-FAZENDA-MENDES-jogo.c" -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty DirectoryName
 
- # Depois copie e cole o que a localização
+ ### Depois copie e cole o que a localização
 
  CD "SUA LOCALIZAÇÂO AQUI"
 
- # Depois
+ ### Depois
 
  gcc ECOS-DA-FAZENDA-MENDES-jogo.c -o jogo.exe; .\jogo.exe
 
- ## Manual do jogo
+ ### Manual do jogo
 
  1. Início e comandos básicos
 Digite 1 e pressione ENTER para começar.
