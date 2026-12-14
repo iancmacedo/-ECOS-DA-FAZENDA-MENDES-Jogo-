@@ -1631,7 +1631,6 @@ void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct
         ambientes[7].visitado = true;
     }
 }
-
  
 void limparBuffer() { //Ela limpa o que ficou “sobrando” depois que o jogador digita algo, evitando que essas sobras atrapalhem o próximo comando do jogo.
     int c;
