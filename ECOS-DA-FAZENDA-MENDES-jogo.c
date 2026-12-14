@@ -956,20 +956,20 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
             if(relatoriocomposto == 1){
                 puts("\nPROJETO M-13 — RELATÓRIO DE PESQUISA\n"
                 "Data: 07/2023\n"
-                "Responsável: Dr. Augusto Mendes\n"
-                "Classificação: Confidencial\n"
+                "Responsavel: Dr. Augusto Mendes\n"
+                "Classificacao: Confidencial\n"
                 "\nObjetivo do projeto:\n"
-                "\nO Composto M-13 foi desenvolvido com o objetivo de estimular a regeneração celular e acelerar a recuperação de tecidos danificados.\n"
+                "\nO Composto M-13 foi desenvolvido com o objetivo de estimular a regeneracao celular e acelerar a recuperacao de tecidos danificados.\n"
                 "\nResultados dos experimentos:\n"
-                "- Os primeiros testes apresentaram resultados positivos na regeneração de tecidos.\n"
-                "- Os indivíduos expostos demonstraram alterações no sistema nervoso.\n"
-                "- Foram registrados episódios de agressividade extrema e perda de controle comportamental.\n"
-                "- Em estágios avançados, surgiram alterações físicas e crescimento de estruturas semelhantes a fungos pelo corpo.\n"
-                "\nObservação do pesquisador:\n"
-                "Os resultados são promissores, mas os efeitos neurológicos continuam sendo um problema. A família Mendes apresentou reações inesperadas após a exposição ao composto.\n"
-                "\nÚltima anotação:\n"
-                "Os experimentos devem continuar. Não podemos permitir que o projeto seja encerrado.\n"
-                "\nIndivíduo J-02 apresenta resistência incomum ao composto. Permanece isolado na instalação até nova avaliação.\n");
+                "- Os primeiros testes apresentaram resultados positivos na regeneracao de tecidos.\n"
+                "- Os individuos expostos demonstraram alterações no sistema nervoso.\n"
+                "- Foram registrados episodios de agressividade extrema e perda de controle comportamental.\n"
+                "- Em estagios avancados, surgiram alteracoes fisicas e crescimento de estruturas semelhantes a fungos pelo corpo.\n"
+                "\nObservacao do pesquisador:\n"
+                "Os resultados são promissores, mas os efeitos neurologicos continuam sendo um problema. A familia Mendes apresentou reacoes inesperadas apos a exposicao ao composto.\n"
+                "\nUltima anotacao:\n"
+                "Os experimentos devem continuar. Nao podemos permitir que o projeto seja encerrado.\n"
+                "\nIndividuo J-02 apresenta resistencia incomum ao composto. Permanece isolado na instalação até nova avaliacao.\n");
             }
             else{
                 printf("Voce nao achou esse relatorio.\n");
@@ -977,20 +977,20 @@ void jogarBiblioteca(struct Player *jogador, struct Ambiente *ambientes, struct 
         }
         else if((strcmp(comando, "LER DOCUMENTO") == 0)){
             if(documentoscontencao == 1){
-                puts("\nPROTOCOLO DE CONTENÇÃO — INSTALAÇÃO MENDES\n"
-                "\nClassificação: Risco biológico elevado.\n"
+                puts("\nPROTOCOLO DE CONTENCAO — INSTALAÇÃO MENDES\n"
+                "\nClassificacao: Risco biologico elevado.\n"
                 "\nAVISO:\n"
-                "Após os últimos incidentes, foram estabelecidas medidas de segurança para evitar a propagação do Composto M-13.\n"
+                "Após os ultimos incidentes, foram estabelecidas medidas de seguranca para evitar a propagacao do Composto M-13.\n"
                 "\nProcedimentos de segurança:\n"
-                "1. Evite contato físico com indivíduos infectados.\n"
-                "2. Não permaneça em áreas onde houver sinais de atividade biológica.\n"
-                "3. Portas de contenção devem permanecer trancadas.\n"
-                "4. O sistema de alarme deve ser utilizado apenas em situações extremas.\n"
-                "ATENÇÃO — SISTEMA DE ALARME:\n"
-                "\nOs alarmes sonoros podem atrair indivíduos infectados para a origem do sinal.\n"
-                "A ativação desnecessária do sistema pode comprometer toda a instalação.\n"
-                "\nÚltima atualização:\n"
-                "Após a falha no sistema de contenção, os indivíduos infectados passaram a circular livremente por determinadas áreas da propriedade. A instalação não é mais considerada segura.\n");
+                "1. Evite contato fisico com individuos infectados.\n"
+                "2. Não permaneca em areas onde houver sinais de atividade biologica.\n"
+                "3. Portas de contencao devem permanecer trancadas.\n"
+                "4. O sistema de alarme deve ser utilizado apenas em situacoes extremas.\n"
+                "ATENCAO — SISTEMA DE ALARME:\n"
+                "\nOs alarmes sonoros podem atrair individuos infectados para a origem do sinal.\n"
+                "A ativacao desnecessária do sistema pode comprometer toda a instalacao.\n"
+                "\nUltima atualizacao:\n"
+                "Apos a falha no sistema de contencao, os individuos infectados passaram a circular livremente por determinadas areas da propriedade. A instalacao nao e mais considerada segura.\n");
             }
             else{
                 printf("Voce nao achou este documento.\n");
@@ -1450,7 +1450,7 @@ void jogarLaboratorio(struct Player *jogador, struct Ambiente *ambientes, struct
                     "\nA senha de emergencia utiliza os numeros relacionados"
                     "\nao inicio do Projeto M-13."
                     "\n\nO registro esta assinado por Augusto Mendes."
-                    "\n A sequência de emergência é formada pela data de registro do compartimento de Augusto, seguida pela identificação do composto experimental.");
+                    "\n A sequencia de emergencia é formada pela data de registro do compartimento de Augusto, seguida pela identificacao do composto experimental.");
 
                 registros = 1;
             }
