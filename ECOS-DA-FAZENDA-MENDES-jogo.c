@@ -1111,7 +1111,7 @@ int resolverSenhaQuarto(int segundos) {
             if (tecla == '\r') { //Verifica se o jogador pressionou ENTER
                 senha[pos] = '\0'; //Finaliza a string, indicando onde a senha termina
 
-                if (strcmp(senha, "2307") == 0) { //Verifica se a senha digitada esta correta
+                if (strcmp(senha, "072324") == 0) { //Verifica se a senha digitada esta correta
                     return 1; //Retorna 1 indicando que o compartimento foi aberto
                 }
 
